@@ -161,7 +161,10 @@
               <option value="income">収入</option>
               <option value="expense">支出</option>
             </select>
-            <button id="searchBtn" class="primary">検索する</button>
+            <div class="actions">
+              <button id="searchBtn" class="primary full-width">検索する</button>
+              <button id="searchClear" class="secondary" type="button">クリア</button>
+            </div>
           </div>
           <div id="searchResults" class="transaction-list"></div>
         </section>
@@ -243,7 +246,7 @@
         <p id="confirmMessage"></p>
         <div class="actions">
           <button class="secondary" value="cancel">キャンセル</button
-          ><button class="danger" value="ok">削除する</button>
+          ><button id="confirmOk" class="danger" value="ok">削除する</button>
         </div>
       </form>
     </dialog>
