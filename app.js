@@ -209,7 +209,7 @@
   }
   function txHtml(t) {
     return `<div class="tx">
-    <div class="tx-icon">${t.type === "income" ? "＋" : "－"}</div>
+    <div class="tx-icon ${escapeHtml(t.type)}">${t.type === "income" ? "＋" : "－"}</div>
     <div class="tx-main"><div class="tx-title">${escapeHtml(t.title || t.category)}</div><div class="tx-meta">${escapeHtml([t.date, t.category, t.method].filter(Boolean).join(" ・ "))}</div></div>
     <div class="tx-amount ${escapeHtml(t.type)}">${t.type === "income" ? "+" : "−"}${yen(t.amount)}</div>
     <div class="tx-actions"><button class="mini" data-edit="${escapeHtml(t.id)}">編集</button><button class="mini" data-delete="${escapeHtml(t.id)}">削除</button></div>
