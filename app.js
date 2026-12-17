@@ -473,6 +473,14 @@
       if (action === "deleteTransaction" && $("entryId").value === id) resetEntry();
     });
   }
+  // 停止するときだけ確認する（再開はそのまま実行）
+  async function toggleItem(action, items, id, label) {
+    const item = items.find((x) => x.id === id);
+    if (!item) return;
+    const message = `${label}「${item.name}」を停止しますか？`;
+    if (item.active && !(await confirmDialog(message, "停止する", "warning"))) return;
+    mutate(action, { id }, "変更しました");
+  }
   function exportCsv() {
     // 表計算ソフトで数式として実行されないようにする
     const cell = (v) =>
@@ -504,8 +512,8 @@
   const listActions = {
     edit: editTx,
     delete: (id) => confirmDelete("この明細を削除しますか？", "deleteTransaction", id),
-    catToggle: (id) => mutate("toggleCategory", { id }, "変更しました"),
-    methodToggle: (id) => mutate("toggleMethod", { id }, "変更しました"),
+    catToggle: (id) => toggleItem("toggleCategory", state.categories, id, "カテゴリ"),
+    methodToggle: (id) => toggleItem("toggleMethod", state.methods, id, "支払方法"),
     recEdit: editRecurring,
     recDelete: (id) => confirmDelete("定期登録を削除しますか？", "deleteRecurring", id),
   };
