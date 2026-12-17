@@ -1,0 +1,82 @@
+name: Check and deploy
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      - name: JavaScriptの構文チェック
+        run: |
+          for f in app.js store.js config.js; do
+            node --check "$f"
+          done
+
+      - name: マニフェストと参照ファイルの確認
+        run: |
+          node <<'EOF'
+          const fs = require("fs");
+          let failed = false;
+          const local = p => !/^(https?:)?\/\//.test(p) && !p.startsWith("data:") && !p.startsWith("#");
+
+          const html = fs.readFileSync("index.html", "utf8");
+          for (const [, p] of html.matchAll(/(?:src|href)="([^"]+)"/g)) {
+            if (local(p) && !fs.existsSync(p)) {
+              console.log(`::error file=index.html::参照先がありません: ${p}`);
+              failed = true;
+            }
+          }
+
+          const manifest = JSON.parse(fs.readFileSync("site.webmanifest", "utf8"));
+          for (const icon of manifest.icons || []) {
+            if (!fs.existsSync(icon.src)) {
+              console.log(`::warning file=site.webmanifest::アイコンがありません: ${icon.src}`);
+            }
+          }
+          process.exit(failed ? 1 : 0);
+          EOF
+
+  deploy:
+    needs: check
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+
+      # README などは公開せず、画面に必要なファイルだけを配置する
+      - name: 公開ファイルをまとめる
+        run: |
+          mkdir _site
+          cp -r index.html style.css app.js store.js config.js site.webmanifest images _site/
+
+      - uses: actions/configure-pages@v6
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+
+      - id: deployment
+        uses: actions/deploy-pages@v5

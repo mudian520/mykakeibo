@@ -1,59 +1,43 @@
 (() => {
 "use strict";
 const $ = id => document.getElementById(id);
-let idToken = "";
+const store = window.KakeiboStore;
 let state = {transactions:[],categories:[],recurring:[]};
-let activeMonth = new Date().toISOString().slice(0,7);
+let activeMonth = today().slice(0,7);
 let toastTimer;
 
 function showToast(msg){$("toast").textContent=msg;$("toast").classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>$("toast").classList.remove("show"),2600)}
 function busy(v){$("busy").classList.toggle("hidden",!v)}
 function yen(n){return "¥"+Number(n||0).toLocaleString("ja-JP")}
-function today(){return new Date().toISOString().slice(0,10)}
+function today(){const d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10)}
 function escapeHtml(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function jsonpSafe(x){return JSON.stringify(x).replace(/</g,"\\u003c").replace(/>/g,"\\u003e").replace(/&/g,"\\u0026")}
-
-function api(action,data={}){
-  return new Promise((resolve,reject)=>{
-    const url=window.APP_CONFIG.GAS_WEB_APP_URL;
-    if(!url || url.includes("YOUR_DEPLOYMENT_ID")) return reject(new Error("config.jsにGASのURLを設定してください。"));
-    const frame=$("apiResponseFrame"), nonce=crypto.randomUUID();
-    let done=false;
-    const finish=(err,result)=>{if(done)return;done=true;window.removeEventListener("message",listener);form.remove();if(err)reject(err);else resolve(result)};
-    const listener=e=>{
-      if(e.source!==frame.contentWindow || !e.data || e.data.nonce!==nonce)return;
-      if(e.data.error)finish(new Error(e.data.error));else finish(null,e.data.result);
-    };
-    window.addEventListener("message",listener);
-    const form=document.createElement("form");form.method="POST";form.action=url;form.target="apiResponseFrame";form.acceptCharset="UTF-8";form.style.display="none";
-    const input=document.createElement("input");input.name="payload";input.value=JSON.stringify({action,idToken,nonce,data});form.appendChild(input);document.body.appendChild(form);
-    form.submit();
-    setTimeout(()=>finish(new Error("サーバー応答がありません。GASの公開設定とURLを確認してください。")),25000);
-  });
-}
+const api = (action,data) => store.api(action,data);
 
 function googleReady(){
   const cfg=window.APP_CONFIG;
   if(!cfg.GOOGLE_CLIENT_ID || cfg.GOOGLE_CLIENT_ID.startsWith("YOUR_")){
     $("loginError").textContent="config.jsにGoogle OAuthクライアントIDを設定してください。";return;
   }
-  if(!window.google?.accounts?.id){setTimeout(googleReady,300);return}
-  google.accounts.id.initialize({client_id:cfg.GOOGLE_CLIENT_ID,callback:handleCredentialResponse,auto_select:false});
-  google.accounts.id.renderButton($("googleButton"),{theme:"outline",size:"large",shape:"pill",text:"signin_with",width:260});
+  if(!window.google?.accounts?.oauth2){setTimeout(googleReady,300);return}
+  store.init(cfg.GOOGLE_CLIENT_ID);
+  $("loginBtn").disabled=false;
+  // 接続の有効期限内なら、ボタンを押さずに開く
+  if(store.connected())login();
 }
-async function handleCredentialResponse(response){
-  idToken=response.credential;
-  busy(true);
+async function login(){
+  $("loginError").textContent="";
   try{
-    const result=await api("bootstrap");
+    await store.connect();
+    busy(true);
+    const result=await store.bootstrap(today());
     state=result;
     $("loginView").classList.add("hidden");$("appView").classList.remove("hidden");$("logoutBtn").classList.remove("hidden");
     $("userEmail").textContent=result.email||"Googleアカウント";
     initializeControls();renderAll();showToast("ログインしました");
-  }catch(e){idToken="";$("loginError").textContent=e.message;showToast(e.message)}
+  }catch(e){$("loginError").textContent=e.message;showToast(e.message)}
   finally{busy(false)}
 }
-function logout(){idToken="";state={transactions:[],categories:[],recurring:[]};$("appView").classList.add("hidden");$("logoutBtn").classList.add("hidden");$("loginView").classList.remove("hidden");if(window.google?.accounts?.id)google.accounts.id.disableAutoSelect()}
+function logout(){store.forget();state={transactions:[],categories:[],recurring:[]};$("appView").classList.add("hidden");$("logoutBtn").classList.add("hidden");$("loginView").classList.remove("hidden")}
 function initializeControls(){
   $("homeMonth").value=activeMonth;$("entryListMonth").value=activeMonth;$("entryDate").value=today();
   const y=new Date().getFullYear();$("statsYear").innerHTML=Array.from({length:7},(_,i)=>`<option>${y-i}</option>`).join("");
@@ -94,8 +78,8 @@ function renderStats(){
 function renderCategoryList(){$("categoryList").innerHTML=state.categories.map(c=>`<div class="setting-row"><span>${escapeHtml(c.name)}（${c.type==="income"?"収入":"支出"}）</span><button class="mini" data-cat-toggle="${escapeHtml(c.id)}">${c.active===false?"再開":"停止"}</button></div>`).join("")}
 function renderRecurringList(){$("recurringList").innerHTML=state.recurring.map(r=>`<div class="setting-row"><span>${escapeHtml(r.title)} ・ ${yen(r.amount)} / 毎月${r.day}日</span><button class="mini" data-rec-delete="${escapeHtml(r.id)}">削除</button></div>`).join("")||'<p class="muted small">定期登録はありません。</p>'}
 function resetEntry(){$("entryForm").reset();$("entryId").value="";$("entryDate").value=today();$("entryMessage").textContent="";fillCategorySelects()}
-function editTx(id){const t=state.transactions.find(x=>x.id===id);if(!t)return;switchPage("entry");$("entryId").value=t.id;$("entryDate").value=t.date;$("entryType").value=t.type;fillCategorySelects();$("entryCategory").value=t.category;$("entryAmount").value=t.amount;$("entryTitle").value=t.title||"";$("entryMethod").value=t.method||"現金";$("entryMemo").value=t.memo||window.scrollTo({top:0,behavior:"smooth"})}
-async function reload(){const r=await api("bootstrap");state=r;renderAll()}
+function editTx(id){const t=state.transactions.find(x=>x.id===id);if(!t)return;switchPage("entry");$("entryId").value=t.id;$("entryDate").value=t.date;$("entryType").value=t.type;fillCategorySelects();$("entryCategory").value=t.category;$("entryAmount").value=t.amount;$("entryTitle").value=t.title||"";$("entryMethod").value=t.method||"現金";$("entryMemo").value=t.memo||"";window.scrollTo({top:0,behavior:"smooth"})}
+async function reload(){const r=await store.bootstrap(today());state=r;renderAll()}
 async function saveEntry(e){e.preventDefault();const data={id:$("entryId").value,date:$("entryDate").value,type:$("entryType").value,category:$("entryCategory").value,amount:Number($("entryAmount").value),title:$("entryTitle").value,method:$("entryMethod").value,memo:$("entryMemo").value};if(!data.category){showToast("カテゴリを選択してください");return}busy(true);try{await api("saveTransaction",data);await reload();resetEntry();$("entryMessage").textContent="保存しました。";showToast("保存しました")}catch(err){showToast(err.message)}finally{busy(false)}}
 async function deleteTx(id){if(!confirm("この明細を削除しますか？"))return;busy(true);try{await api("deleteTransaction",{id});await reload();showToast("削除しました")}catch(e){showToast(e.message)}finally{busy(false)}}
 function switchPage(p){document.querySelectorAll(".page").forEach(x=>x.classList.add("hidden"));$("page-"+p).classList.remove("hidden");document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x.dataset.page===p));if(p==="stats")renderStats()}
@@ -115,6 +99,7 @@ async function deleteRecurring(id){if(!confirm("定期登録を削除します�
 
 document.addEventListener("DOMContentLoaded",()=>{
  googleReady();
+ $("loginBtn").addEventListener("click",login);
  $("logoutBtn").addEventListener("click",logout);
  document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>switchPage(b.dataset.page)));
  $("entryForm").addEventListener("submit",saveEntry);$("cancelEdit").addEventListener("click",resetEntry);

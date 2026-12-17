@@ -6,8 +6,13 @@
   <meta name="theme-color" content="#176b55">
   <title>マイ家計簿</title>
   <link rel="stylesheet" href="style.css">
+  <link rel="manifest" href="site.webmanifest">
+  <link rel="icon" href="images/favicon.ico">
+  <link rel="icon" type="image/png" sizes="32x32" href="images/favicon-32x32.png">
+  <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <script src="config.js"></script>
+  <script src="store.js" defer></script>
   <script src="app.js" defer></script>
 </head>
 <body>
@@ -21,8 +26,8 @@
       <div class="logo">¥</div>
       <h1>マイ家計簿</h1>
       <p>Googleアカウントでログインして、あなた専用の家計簿を利用できます。</p>
-      <div id="googleButton"></div>
-      <p class="hint">家計簿データはアカウントごとに分離して保存されます。</p>
+      <button id="loginBtn" class="primary" type="button" disabled>Googleでログイン</button>
+      <p class="hint">家計簿データは、あなた自身のGoogleドライブに保存されます。</p>
       <p id="loginError" class="error"></p>
     </section>
 
@@ -110,14 +115,13 @@
         </article>
         <article class="panel">
           <h3>データについて</h3>
-          <p class="small muted">データはGoogleスプレッドシートに保存されます。CSVは検索・明細画面から出力できます。</p>
+          <p class="small muted">データはあなたのGoogleドライブのスプレッドシート「My Kakeibo」に保存されます。CSVは検索・明細画面から出力できます。</p>
           <button id="exportAll" class="secondary full">全明細をCSV出力</button>
         </article>
       </section>
     </section>
   </main>
   <div id="busy" class="busy hidden"><div class="spinner"></div><span>処理中...</span></div>
-  <iframe name="apiResponseFrame" id="apiResponseFrame" class="hidden-frame" title="API response"></iframe>
   <div id="toast" class="toast"></div>
 </body>
 </html>
