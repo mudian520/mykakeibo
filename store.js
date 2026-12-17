@@ -298,6 +298,23 @@ window.KakeiboStore = (() => {
     if (!item) throw new Error("対象が見つかりません。");
     return replaceRow(name, index, { ...item, active: !item.active });
   }
+  // 同じグループの1つ上（下）と行を入れ替える。2行は1回の通信でまとめて書き込む
+  async function move(name, id, offset) {
+    const all = await read(name),
+      item = all.find((x) => x.id === id);
+    if (!item) throw new Error("対象が見つかりません。");
+    const group = all.filter((x) => x.id && x.type === item.type),
+      other = group[group.indexOf(item) + offset];
+    if (!other) return;
+    const row = (target, value) => ({
+      range: `${name}!A${all.indexOf(target) + 2}`,
+      values: [toRow(name, value)],
+    });
+    return sheetsApi("/values:batchUpdate", "POST", {
+      valueInputOption: "RAW",
+      data: [row(item, other), row(other, item)],
+    });
+  }
   function cleanName(value, label) {
     const name = String(value || "").trim();
     if (!name || name.length > 40) throw new Error(`${label}は1〜40文字で入力してください。`);
@@ -346,6 +363,8 @@ window.KakeiboStore = (() => {
     },
     toggleCategory: ({ id }) => toggle("Categories", id),
     toggleMethod: ({ id }) => toggle("Methods", id),
+    moveCategory: ({ id, offset }) => move("Categories", id, offset),
+    moveMethod: ({ id, offset }) => move("Methods", id, offset),
     async saveRecurring(d) {
       if (
         !d.title ||

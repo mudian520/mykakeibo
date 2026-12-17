@@ -269,16 +269,25 @@
     renderChart(year);
     renderCategoryBars("yearCategory", list, "データはありません。");
   }
-  function toggleRow(item, label, attribute) {
-    return `<div class="setting-row"><span>${escapeHtml(label)}</span><button class="mini${item.active ? " stop" : ""}" ${attribute}="${escapeHtml(item.id)}">${item.active ? "停止" : "再開"}</button></div>`;
+  // 並び替え・停止ボタンが付いた一覧。kind は data 属性の接頭辞
+  function orderedRows(items, kind) {
+    const arrow = (item, direction, label, disabled) =>
+      `<button class="mini" data-${kind}-${direction}="${escapeHtml(item.id)}" aria-label="${escapeHtml(item.name)}を${label}へ移動" ${disabled ? "disabled" : ""}>${label === "上" ? "↑" : "↓"}</button>`;
+    return items
+      .map(
+        (item, i) =>
+          `<div class="setting-row"><span>${escapeHtml(item.name)}</span><div class="row-actions">${arrow(item, "up", "上", i === 0)}${arrow(item, "down", "下", i === items.length - 1)}<button class="mini${item.active ? " stop" : ""}" data-${kind}-toggle="${escapeHtml(item.id)}">${item.active ? "停止" : "再開"}</button></div></div>`,
+      )
+      .join("");
   }
   function renderSettings() {
-    $("categoryList").innerHTML = state.categories
-      .map((c) => toggleRow(c, `${c.name}（${typeLabel(c.type)}）`, "data-cat-toggle"))
+    $("categoryList").innerHTML = ["expense", "income"]
+      .map(
+        (type) =>
+          `<h4 class="group-title">${typeLabel(type)}</h4>${orderedRows(categoriesOf(type), "cat")}`,
+      )
       .join("");
-    $("methodList").innerHTML = state.methods
-      .map((m) => toggleRow(m, m.name, "data-method-toggle"))
-      .join("");
+    $("methodList").innerHTML = orderedRows(state.methods, "method");
     $("recurringList").innerHTML = listHtml(
       state.recurring,
       (r) =>
@@ -513,6 +522,10 @@
     edit: editTx,
     delete: (id) => confirmDelete("この明細を削除しますか？", "deleteTransaction", id),
     catToggle: (id) => toggleItem("toggleCategory", state.categories, id, "カテゴリ"),
+    catUp: (id) => mutate("moveCategory", { id, offset: -1 }, "並び順を変更しました"),
+    catDown: (id) => mutate("moveCategory", { id, offset: 1 }, "並び順を変更しました"),
+    methodUp: (id) => mutate("moveMethod", { id, offset: -1 }, "並び順を変更しました"),
+    methodDown: (id) => mutate("moveMethod", { id, offset: 1 }, "並び順を変更しました"),
     methodToggle: (id) => toggleItem("toggleMethod", state.methods, id, "支払方法"),
     recEdit: editRecurring,
     recDelete: (id) => confirmDelete("定期登録を削除しますか？", "deleteRecurring", id),
