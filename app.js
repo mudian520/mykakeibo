@@ -270,7 +270,7 @@
     renderCategoryBars("yearCategory", list, "データはありません。");
   }
   function toggleRow(item, label, attribute) {
-    return `<div class="setting-row"><span>${escapeHtml(label)}</span><button class="mini" ${attribute}="${escapeHtml(item.id)}">${item.active ? "停止" : "再開"}</button></div>`;
+    return `<div class="setting-row"><span>${escapeHtml(label)}</span><button class="mini${item.active ? " stop" : ""}" ${attribute}="${escapeHtml(item.id)}">${item.active ? "停止" : "再開"}</button></div>`;
   }
   function renderSettings() {
     $("categoryList").innerHTML = state.categories

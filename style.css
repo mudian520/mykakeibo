@@ -566,3 +566,14 @@ button {
 .tx-icon.expense {
   color: #d05b54;
 }
+
+.mini[data-delete],
+.mini[data-rec-delete] {
+  background: #c0473f;
+  color: #fff;
+}
+
+.mini.stop {
+  background: #e67e22;
+  color: #fff;
+}
