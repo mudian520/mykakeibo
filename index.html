@@ -18,7 +18,7 @@
 <body>
   <header class="topbar">
     <div><div class="brand">MY Kakeibo</div><div class="subtitle">毎日の収支を、かんたん管理。</div></div>
-    <button id="logoutBtn" class="ghost hidden">ログアウト</button>
+    <div class="actions"><button id="switchBtn" class="ghost hidden" type="button">切り替え</button><button id="logoutBtn" class="ghost hidden">ログアウト</button></div>
   </header>
 
   <main>
@@ -27,6 +27,7 @@
       <h1>マイ家計簿</h1>
       <p>Googleアカウントでログインして、あなた専用の家計簿を利用できます。</p>
       <button id="loginBtn" class="primary" type="button" disabled>Googleでログイン</button>
+      <p><button id="switchLoginBtn" class="secondary" type="button" disabled>別のアカウントでログイン</button></p>
       <p class="hint">家計簿データは、あなた自身のGoogleドライブに保存されます。</p>
       <p id="loginError" class="error"></p>
       <p class="privacy-link"><a href="privacy.html">プライバシーポリシー</a></p>

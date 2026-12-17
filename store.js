@@ -23,6 +23,7 @@ function init(clientId){
     callback: r => {
       if (r.error || !google.accounts.oauth2.hasGrantedAllScopes(r, "https://www.googleapis.com/auth/drive.file"))
         return pending?.reject(new Error("Google Driveへのアクセスを許可してください。"));
+      spreadsheetId = ""; // アカウントが変わる可能性があるので探し直す
       session = {token: r.access_token, expires: Date.now() + Number(r.expires_in) * 1000};
       try { localStorage.setItem(TOKEN_KEY, JSON.stringify(session)); } catch (e) {}
       pending?.resolve();
@@ -33,8 +34,13 @@ function init(clientId){
 // 期限内ならそのまま使う。切れていれば、ボタン操作の中でGoogleの画面を開いて取り直す
 function connect(){
   if (valid()) return Promise.resolve();
-  return new Promise((resolve, reject) => { pending = {resolve, reject}; client.requestAccessToken({prompt: ""}); });
+  return requestToken("");
 }
+function requestToken(prompt){
+  return new Promise((resolve, reject) => { pending = {resolve, reject}; client.requestAccessToken({prompt}); });
+}
+// Googleのアカウント選択画面を開く。閉じた場合は今の接続を残す
+const switchAccount = () => requestToken("select_account");
 
 async function request(url, method = "GET", body){
   await connect();
@@ -155,5 +161,5 @@ async function api(action, d = {}){
   throw new Error("未対応の操作です。");
 }
 
-return {init, connect, bootstrap, api, forget, connected: valid};
+return {init, connect, switchAccount, bootstrap, api, forget, connected: valid};
 })();

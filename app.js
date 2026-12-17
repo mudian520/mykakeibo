@@ -20,7 +20,7 @@ function googleReady(){
   }
   if(!window.google?.accounts?.oauth2){setTimeout(googleReady,300);return}
   store.init(cfg.GOOGLE_CLIENT_ID);
-  $("loginBtn").disabled=false;
+  $("loginBtn").disabled=false;$("switchLoginBtn").disabled=false;
   // 接続の有効期限内なら、ボタンを押さずに開く
   if(store.connected())login();
 }
@@ -31,13 +31,24 @@ async function login(){
     busy(true);
     const result=await store.bootstrap(today());
     state=result;
-    $("loginView").classList.add("hidden");$("appView").classList.remove("hidden");$("logoutBtn").classList.remove("hidden");
+    $("loginView").classList.add("hidden");$("appView").classList.remove("hidden");$("logoutBtn").classList.remove("hidden");$("switchBtn").classList.remove("hidden");
     $("userEmail").textContent=result.email||"Googleアカウント";
     initializeControls();renderAll();showToast("ログインしました");
   }catch(e){$("loginError").textContent=e.message;showToast(e.message)}
   finally{busy(false)}
 }
-function logout(){store.forget();state={transactions:[],categories:[],recurring:[]};$("appView").classList.add("hidden");$("logoutBtn").classList.add("hidden");$("loginView").classList.remove("hidden")}
+function showLogin(){
+  state={transactions:[],categories:[],recurring:[]};
+  // 前のアカウントの表示や入力を残さない
+  resetEntry();$("recurringForm").reset();$("newCategory").value="";$("searchText").value="";$("searchFrom").value="";$("searchTo").value="";$("searchResults").innerHTML="";$("loginError").textContent="";
+  renderAll();switchPage("home");
+  $("appView").classList.add("hidden");$("logoutBtn").classList.add("hidden");$("switchBtn").classList.add("hidden");$("loginView").classList.remove("hidden");
+}
+function logout(){store.forget();showLogin()}
+async function switchAccount(){
+  try{await store.switchAccount()}catch(e){$("loginError").textContent=e.message;return showToast(e.message)}
+  showLogin();await login();
+}
 function initializeControls(){
   $("homeMonth").value=activeMonth;$("entryListMonth").value=activeMonth;$("entryDate").value=today();
   const y=new Date().getFullYear();$("statsYear").innerHTML=Array.from({length:7},(_,i)=>`<option>${y-i}</option>`).join("");
@@ -100,6 +111,7 @@ async function deleteRecurring(id){if(!confirm("定期登録を削除します�
 document.addEventListener("DOMContentLoaded",()=>{
  googleReady();
  $("loginBtn").addEventListener("click",login);
+ $("switchBtn").addEventListener("click",switchAccount);$("switchLoginBtn").addEventListener("click",switchAccount);
  $("logoutBtn").addEventListener("click",logout);
  document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>switchPage(b.dataset.page)));
  $("entryForm").addEventListener("submit",saveEntry);$("cancelEdit").addEventListener("click",resetEntry);

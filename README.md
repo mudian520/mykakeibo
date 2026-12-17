@@ -12,6 +12,7 @@ Googleアカウントでログインして使う、スマートフォン対応�
 - 全明細のCSV出力
 - カテゴリの追加、停止、再開
 - 毎月の固定費・定期収入の自動登録
+- Googleアカウントの切り替え
 
 ## 構成
 GitHub Pagesで公開する静的サイトです。サーバー（Google Apps Script）は使わず、ブラウザからGoogle Drive APIとGoogle Sheets APIを直接呼び出します。
