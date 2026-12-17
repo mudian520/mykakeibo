@@ -517,6 +517,9 @@ button {
   margin: 24px 0 0;
 }
 
+.full-width {
+  flex: 1;
+}
 .dialog {
   border: 0;
   border-radius: 16px;
@@ -553,4 +556,9 @@ button {
 .section-head input,
 .section-head select {
   width: auto;
+}
+
+#confirmMessage {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
 }

@@ -64,7 +64,9 @@
     });
   }
   // 画面に合わせた確認ダイアログ
-  function confirmDialog(message) {
+  function confirmDialog(message, okLabel = "削除する", okClass = "danger") {
+    $("confirmOk").textContent = okLabel;
+    $("confirmOk").className = okClass;
     const dialog = $("confirmDialog");
     $("confirmMessage").textContent = message;
     dialog.returnValue = "";
@@ -128,16 +130,8 @@
     state = emptyState();
     resetEntry();
     resetRecurring();
-    for (const id of [
-      "newCategory",
-      "newMethod",
-      "searchText",
-      "searchFrom",
-      "searchTo",
-      "loginError",
-    ])
-      $(id)[id === "loginError" ? "textContent" : "value"] = "";
-    $("searchResults").innerHTML = "";
+    resetSearch();
+    $("newCategory").value = $("newMethod").value = $("loginError").textContent = "";
     renderAll();
     switchPage("home");
     setLoggedIn(false);
@@ -305,6 +299,11 @@
     );
     renderTxList("searchResults", list.sort(byDateDesc), "該当する明細はありません。");
   }
+  // 条件を初期状態に戻して、結果を消す
+  function resetSearch() {
+    for (const id of ["searchText", "searchFrom", "searchTo", "searchType"]) $(id).value = "";
+    $("searchResults").innerHTML = "";
+  }
   function renderAll() {
     fillEntryCategories();
     fillRecurringCategories();
@@ -351,7 +350,7 @@
     $("entryMemo").value = t.memo;
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
-  function saveEntry(e) {
+  async function saveEntry(e) {
     e.preventDefault();
     const data = {
       id: $("entryId").value,
@@ -365,6 +364,16 @@
     };
     if (!data.category) return showToast("カテゴリを選択してください");
     if (!data.amount) return showToast("金額を入力してください");
+    const summary = [
+      data.id ? "この内容で変更を保存しますか？" : "この内容で保存しますか？",
+      "",
+      `日付：${data.date}`,
+      `区分：${typeLabel(data.type)}`,
+      `カテゴリ：${data.category}`,
+      `金額：${yen(data.amount)}`,
+      `内容：${data.title || "（なし）"}`,
+    ].join("\n");
+    if (!(await confirmDialog(summary, "保存する", "primary"))) return;
     mutate("saveTransaction", data, "保存しました", () => {
       resetEntry();
       $("entryMessage").textContent = "保存しました。";
@@ -393,7 +402,7 @@
     $("recTitle").value = r.title;
     $("recurringForm").scrollIntoView({ behavior: "smooth", block: "center" });
   }
-  function saveRecurring(e) {
+  async function saveRecurring(e) {
     e.preventDefault();
     const id = $("recId").value;
     const data = {
@@ -405,6 +414,16 @@
       title: $("recTitle").value.trim(),
     };
     if (!data.amount) return showToast("金額を入力してください");
+    const summary = [
+      id ? "この内容で定期登録を変更しますか？" : "この内容で定期登録を追加しますか？",
+      "",
+      `区分：${typeLabel(data.type)}`,
+      `カテゴリ：${data.category}`,
+      `金額：${yen(data.amount)}`,
+      `毎月の日付：${data.day}日`,
+      `内容：${data.title}`,
+    ].join("\n");
+    if (!(await confirmDialog(summary, "保存する", "primary"))) return;
     mutate(
       "saveRecurring",
       data,
@@ -478,6 +497,7 @@
     on("entryListMonth", "change", renderEntryList);
     on("statsYear", "change", renderStats);
     on("searchBtn", "click", search);
+    on("searchClear", "click", resetSearch);
     on("addCategory", "click", () =>
       addName(
         "newCategory",
