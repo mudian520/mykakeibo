@@ -84,7 +84,7 @@
         </section>
 
         <section id="page-entry" class="page hidden">
-          <h2>収入・支出を登録</h2>
+          <h2 id="entryHeading">収入・支出を登録</h2>
           <form id="entryForm" class="panel form-grid">
             <input type="hidden" id="entryId" />
             <label>日付<input id="entryDate" type="date" required /></label>
@@ -110,7 +110,7 @@
             <label>支払方法<select id="entryMethod"></select></label>
             <label class="wide">メモ<textarea id="entryMemo" rows="2"></textarea></label>
             <div class="wide actions">
-              <button class="primary" type="submit">保存する</button
+              <button id="entrySubmit" class="primary" type="submit">保存する</button
               ><button id="cancelEdit" class="secondary" type="button">入力をクリア</button>
             </div>
             <p id="entryMessage" class="message wide"></p>
