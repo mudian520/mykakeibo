@@ -11,7 +11,8 @@
     methods: [],
   });
   let state = emptyState();
-  let toastTimer,
+  let editReturnPage = "entry",
+    toastTimer,
     working = false;
 
   // ---------- 共通 ----------
@@ -324,8 +325,31 @@
       .forEach((x) => x.classList.toggle("active", x.dataset.page === page));
   }
 
+  // タブで画面を切り替える。ほかのタブから入力画面に来たときは初期状態にする
+  function openTab(page) {
+    if (page === "entry" && $("page-entry").classList.contains("hidden")) {
+      resetEntry();
+      $("entryListMonth").value = today().slice(0, 7);
+      renderEntryList();
+    }
+    switchPage(page);
+  }
+
   // ---------- 明細 ----------
+  // 新規登録と編集で、見出しとボタンの表示を切り替える
+  function setEntryMode(editing) {
+    $("entryHeading").textContent = editing ? "明細を編集" : "収入・支出を登録";
+    $("entrySubmit").textContent = editing ? "変更を保存" : "保存する";
+    $("cancelEdit").textContent = editing ? "編集をキャンセル" : "入力をクリア";
+  }
+  // 編集をやめた場合は、編集を始めた画面に戻る
+  function cancelEntry() {
+    const editing = Boolean($("entryId").value);
+    resetEntry();
+    if (editing) switchPage(editReturnPage);
+  }
   function resetEntry() {
+    setEntryMode(false);
     $("entryForm").reset();
     $("entryId").value = $("entryMessage").textContent = "";
     $("entryDate").value = today();
@@ -335,7 +359,10 @@
   function editTx(id) {
     const t = state.transactions.find((x) => x.id === id);
     if (!t) return;
+    editReturnPage = document.querySelector(".tab.active").dataset.page;
     switchPage("entry");
+    setEntryMode(true);
+    $("entryMessage").textContent = "";
     $("entryId").value = t.id;
     $("entryDate").value = t.date;
     $("entryType").value = t.type;
@@ -489,7 +516,7 @@
     on("switchLoginBtn", "click", switchAccount);
     on("logoutBtn", "click", logout);
     on("entryForm", "submit", saveEntry);
-    on("cancelEdit", "click", resetEntry);
+    on("cancelEdit", "click", cancelEntry);
     on("entryType", "change", () => fillEntryCategories(""));
     on("recType", "change", () => fillRecurringCategories(""));
     on("recurringForm", "submit", saveRecurring);
@@ -515,7 +542,7 @@
     }
     document
       .querySelectorAll(".tab")
-      .forEach((b) => b.addEventListener("click", () => switchPage(b.dataset.page)));
+      .forEach((b) => b.addEventListener("click", () => openTab(b.dataset.page)));
     document.body.addEventListener("click", (e) => {
       const button = e.target.closest("button");
       if (!button) return;
