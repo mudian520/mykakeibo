@@ -577,3 +577,12 @@ button {
   background: #e67e22;
   color: #fff;
 }
+
+.warning {
+  border: 0;
+  border-radius: 9px;
+  padding: 11px 15px;
+  font-weight: 700;
+  background: #e67e22;
+  color: #fff;
+}
