@@ -1,130 +1,252 @@
 <!doctype html>
 <html lang="ja">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#176b55">
-  <title>マイ家計簿</title>
-  <link rel="stylesheet" href="style.css">
-  <link rel="manifest" href="site.webmanifest">
-  <link rel="icon" href="images/favicon.ico">
-  <link rel="icon" type="image/png" sizes="32x32" href="images/favicon-32x32.png">
-  <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
-  <script src="https://accounts.google.com/gsi/client" async defer></script>
-  <script src="config.js"></script>
-  <script src="store.js" defer></script>
-  <script src="app.js" defer></script>
-</head>
-<body>
-  <header class="topbar">
-    <div><div class="brand">MY Kakeibo</div><div class="subtitle">毎日の収支を、かんたん管理。</div></div>
-    <div class="actions"><button id="switchBtn" class="ghost hidden" type="button">切り替え</button><button id="logoutBtn" class="ghost hidden">ログアウト</button></div>
-  </header>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#176b55" />
+    <title>マイ家計簿</title>
+    <link rel="stylesheet" href="style.css" />
+    <link rel="manifest" href="site.webmanifest" />
+    <link rel="icon" href="images/favicon.ico" />
+    <link rel="icon" type="image/png" sizes="32x32" href="images/favicon-32x32.png" />
+    <link rel="apple-touch-icon" href="images/apple-touch-icon.png" />
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+    <script src="config.js"></script>
+    <script src="store.js" defer></script>
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <div>
+        <div class="brand">MY Kakeibo</div>
+        <div class="subtitle">毎日の収支を、かんたん管理。</div>
+      </div>
+      <div class="actions">
+        <button id="switchBtn" class="ghost hidden" type="button">切り替え</button
+        ><button id="logoutBtn" class="ghost hidden">ログアウト</button>
+      </div>
+    </header>
 
-  <main>
-    <section id="loginView" class="login-panel">
-      <div class="logo">¥</div>
-      <h1>マイ家計簿</h1>
-      <p>Googleアカウントでログインして、あなた専用の家計簿を利用できます。</p>
-      <button id="loginBtn" class="primary" type="button" disabled>Googleでログイン</button>
-      <p><button id="switchLoginBtn" class="secondary" type="button" disabled>別のアカウントでログイン</button></p>
-      <p class="hint">家計簿データは、あなた自身のGoogleドライブに保存されます。</p>
-      <p id="loginError" class="error"></p>
-      <p class="privacy-link"><a href="privacy.html">プライバシーポリシー</a></p>
-    </section>
+    <main>
+      <section id="loginView" class="login-panel">
+        <div class="logo">¥</div>
+        <h1>マイ家計簿</h1>
+        <p>Googleアカウントでログインして、あなた専用の家計簿を利用できます。</p>
+        <button id="loginBtn" class="primary" type="button" disabled>Googleでログイン</button>
+        <p>
+          <button id="switchLoginBtn" class="secondary" type="button" disabled>
+            別のアカウントでログイン
+          </button>
+        </p>
+        <p class="hint">家計簿データは、あなた自身のGoogleドライブに保存されます。</p>
+        <p id="loginError" class="error"></p>
+        <p class="privacy-link"><a href="privacy.html">プライバシーポリシー</a></p>
+      </section>
 
-    <section id="appView" class="hidden">
-      <div class="welcome-row"><div><span class="muted">ログイン中</span><strong id="userEmail"></strong></div><div id="monthLabel" class="month-label"></div></div>
-
-      <nav class="tabs">
-        <button class="tab active" data-page="home">ホーム</button>
-        <button class="tab" data-page="entry">入力</button>
-        <button class="tab" data-page="stats">統計</button>
-        <button class="tab" data-page="search">検索</button>
-        <button class="tab" data-page="settings">設定</button>
-      </nav>
-
-      <section id="page-home" class="page">
-        <div class="section-head"><h2>今月の収支</h2><input id="homeMonth" type="month"></div>
-        <div class="summary-grid">
-          <article class="summary income"><span>収入</span><strong id="homeIncome">¥0</strong></article>
-          <article class="summary expense"><span>支出</span><strong id="homeExpense">¥0</strong></article>
-          <article class="summary balance"><span>収支</span><strong id="homeBalance">¥0</strong></article>
+      <section id="appView" class="hidden">
+        <div class="welcome-row">
+          <div><span class="muted">ログイン中</span><strong id="userEmail"></strong></div>
+          <div id="monthLabel" class="month-label"></div>
         </div>
-        <article class="panel"><h3>最近の明細</h3><div id="recentList" class="transaction-list"></div></article>
-        <article class="panel"><h3>カテゴリ別支出</h3><div id="categorySummary"></div></article>
-      </section>
 
-      <section id="page-entry" class="page hidden">
-        <h2>収入・支出を登録</h2>
-        <form id="entryForm" class="panel form-grid">
-          <input type="hidden" id="entryId">
-          <label>日付<input id="entryDate" type="date" required></label>
-          <label>区分<select id="entryType"><option value="expense">支出</option><option value="income">収入</option></select></label>
-          <label>カテゴリ<select id="entryCategory" required></select></label>
-          <label>金額（円）<input id="entryAmount" type="number" min="1" step="1" placeholder="例：1200" required></label>
-          <label class="wide">内容<input id="entryTitle" maxlength="100" placeholder="例：スーパーで買い物"></label>
-          <label>支払方法<select id="entryMethod"><option>現金</option><option>クレジットカード</option><option>電子マネー</option><option>銀行振込</option><option>その他</option></select></label>
-          <label class="wide">メモ<textarea id="entryMemo" rows="2"></textarea></label>
-          <div class="wide actions"><button class="primary" type="submit">保存する</button><button id="cancelEdit" class="secondary" type="button">入力をクリア</button></div>
-          <p id="entryMessage" class="message wide"></p>
-        </form>
-        <article class="panel"><div class="section-head"><h3>明細一覧</h3><input id="entryListMonth" type="month"></div><div id="entryList" class="transaction-list"></div></article>
-      </section>
+        <nav class="tabs">
+          <button class="tab active" data-page="home">ホーム</button>
+          <button class="tab" data-page="entry">入力</button>
+          <button class="tab" data-page="stats">統計</button>
+          <button class="tab" data-page="search">検索</button>
+          <button class="tab" data-page="settings">設定</button>
+        </nav>
 
-      <section id="page-stats" class="page hidden">
-        <div class="section-head"><h2>統計</h2><select id="statsYear"></select></div>
-        <div class="summary-grid">
-          <article class="summary income"><span>年間収入</span><strong id="yearIncome">¥0</strong></article>
-          <article class="summary expense"><span>年間支出</span><strong id="yearExpense">¥0</strong></article>
-          <article class="summary balance"><span>年間収支</span><strong id="yearBalance">¥0</strong></article>
-        </div>
-        <article class="panel"><h3>月別収支</h3><div id="monthlyChart" class="bar-chart"></div></article>
-        <article class="panel"><h3>年間カテゴリ別支出</h3><div id="yearCategory" class="category-bars"></div></article>
-      </section>
+        <section id="page-home" class="page">
+          <div class="section-head">
+            <h2>月の収支</h2>
+            <input id="homeMonth" type="month" />
+          </div>
+          <div class="summary-grid">
+            <article class="summary income">
+              <span>収入</span><strong id="homeIncome">¥0</strong>
+            </article>
+            <article class="summary expense">
+              <span>支出</span><strong id="homeExpense">¥0</strong>
+            </article>
+            <article class="summary balance">
+              <span>収支</span><strong id="homeBalance">¥0</strong>
+            </article>
+          </div>
+          <article class="panel">
+            <h3>最近の明細</h3>
+            <div id="recentList" class="transaction-list"></div>
+          </article>
+          <article class="panel">
+            <h3>カテゴリ別支出</h3>
+            <div id="categorySummary"></div>
+          </article>
+        </section>
 
-      <section id="page-search" class="page hidden">
-        <h2>明細を検索</h2>
-        <div class="panel search-form">
-          <input id="searchText" placeholder="内容・メモ・カテゴリで検索">
-          <div class="two-col"><input id="searchFrom" type="date"><input id="searchTo" type="date"></div>
-          <select id="searchType"><option value="">すべて</option><option value="income">収入</option><option value="expense">支出</option></select>
-          <button id="searchBtn" class="primary">検索する</button>
-        </div>
-        <div id="searchResults" class="transaction-list"></div>
-      </section>
-
-      <section id="page-settings" class="page hidden">
-        <h2>設定・定期登録</h2>
-        <article class="panel">
-          <h3>カテゴリ管理</h3>
-          <div class="two-col"><input id="newCategory" placeholder="カテゴリ名"><select id="newCategoryType"><option value="expense">支出</option><option value="income">収入</option></select></div>
-          <button id="addCategory" class="primary full">カテゴリを追加</button>
-          <div id="categoryList" class="settings-list"></div>
-        </article>
-        <article class="panel">
-          <h3>毎月の固定費・定期収入</h3>
-          <p class="muted small">毎月の初回アクセス時に当月分を自動登録します。同じ月に重複登録されません。</p>
-          <form id="recurringForm" class="form-grid">
-            <label>区分<select id="recType"><option value="expense">支出</option><option value="income">収入</option></select></label>
-            <label>カテゴリ<select id="recCategory"></select></label>
-            <label>金額<input id="recAmount" type="number" min="1" required></label>
-            <label>毎月の日付<input id="recDay" type="number" min="1" max="31" value="1" required></label>
-            <label class="wide">内容<input id="recTitle" required placeholder="例：家賃、給与"></label>
-            <div class="wide"><button class="primary" type="submit">定期登録を追加</button></div>
+        <section id="page-entry" class="page hidden">
+          <h2>収入・支出を登録</h2>
+          <form id="entryForm" class="panel form-grid">
+            <input type="hidden" id="entryId" />
+            <label>日付<input id="entryDate" type="date" required /></label>
+            <label
+              >区分<select id="entryType">
+                <option value="expense">支出</option>
+                <option value="income">収入</option>
+              </select></label
+            >
+            <label>カテゴリ<select id="entryCategory" required></select></label>
+            <label
+              >金額（円）<input
+                id="entryAmount"
+                type="text"
+                inputmode="numeric"
+                autocomplete="off"
+                placeholder="例：1,200"
+                required
+            /></label>
+            <label class="wide"
+              >内容<input id="entryTitle" maxlength="100" placeholder="例：スーパーで買い物"
+            /></label>
+            <label>支払方法<select id="entryMethod"></select></label>
+            <label class="wide">メモ<textarea id="entryMemo" rows="2"></textarea></label>
+            <div class="wide actions">
+              <button class="primary" type="submit">保存する</button
+              ><button id="cancelEdit" class="secondary" type="button">入力をクリア</button>
+            </div>
+            <p id="entryMessage" class="message wide"></p>
           </form>
-          <div id="recurringList" class="settings-list"></div>
-        </article>
-        <article class="panel">
-          <h3>データについて</h3>
-          <p class="small muted">データはあなたのGoogleドライブのスプレッドシート「My Kakeibo」に保存されます。CSVは検索・明細画面から出力できます。</p>
-          <button id="exportAll" class="secondary full">全明細をCSV出力</button>
-          <p class="privacy-link"><a href="privacy.html" target="_blank" rel="noopener">プライバシーポリシー</a></p>
-        </article>
+          <article class="panel">
+            <div class="section-head">
+              <h3>明細一覧</h3>
+              <input id="entryListMonth" type="month" />
+            </div>
+            <div id="entryList" class="transaction-list"></div>
+          </article>
+        </section>
+
+        <section id="page-stats" class="page hidden">
+          <div class="section-head">
+            <h2>統計</h2>
+            <select id="statsYear"></select>
+          </div>
+          <div class="summary-grid">
+            <article class="summary income">
+              <span>年間収入</span><strong id="yearIncome">¥0</strong>
+            </article>
+            <article class="summary expense">
+              <span>年間支出</span><strong id="yearExpense">¥0</strong>
+            </article>
+            <article class="summary balance">
+              <span>年間収支</span><strong id="yearBalance">¥0</strong>
+            </article>
+          </div>
+          <article class="panel">
+            <h3>月別収支</h3>
+            <div id="monthlyChart" class="bar-chart"></div>
+          </article>
+          <article class="panel">
+            <h3>年間カテゴリ別支出</h3>
+            <div id="yearCategory" class="category-bars"></div>
+          </article>
+        </section>
+
+        <section id="page-search" class="page hidden">
+          <h2>明細を検索</h2>
+          <div class="panel search-form">
+            <input id="searchText" placeholder="内容・メモ・カテゴリで検索" />
+            <label>開始日<input id="searchFrom" type="date" /></label>
+            <label>終了日<input id="searchTo" type="date" /></label>
+            <select id="searchType">
+              <option value="">すべて</option>
+              <option value="income">収入</option>
+              <option value="expense">支出</option>
+            </select>
+            <button id="searchBtn" class="primary">検索する</button>
+          </div>
+          <div id="searchResults" class="transaction-list"></div>
+        </section>
+
+        <section id="page-settings" class="page hidden">
+          <h2>設定・定期登録</h2>
+          <article class="panel">
+            <h3>カテゴリ管理</h3>
+            <div class="two-col">
+              <input id="newCategory" placeholder="カテゴリ名" /><select id="newCategoryType">
+                <option value="expense">支出</option>
+                <option value="income">収入</option>
+              </select>
+            </div>
+            <button id="addCategory" class="primary full">カテゴリを追加</button>
+            <div id="categoryList" class="settings-list"></div>
+          </article>
+          <article class="panel">
+            <h3>支払方法の管理</h3>
+            <input id="newMethod" maxlength="40" placeholder="支払方法の名前" />
+            <button id="addMethod" class="primary full" type="button">支払方法を追加</button>
+            <div id="methodList" class="settings-list"></div>
+          </article>
+          <article class="panel">
+            <h3>毎月の固定費・定期収入</h3>
+            <p class="muted small">
+              毎月の初回アクセス時に当月分を自動登録します。同じ月に重複登録されません。内容を編集しても、登録済みの明細は変わりません。
+            </p>
+            <form id="recurringForm" class="form-grid">
+              <input type="hidden" id="recId" />
+              <label
+                >区分<select id="recType">
+                  <option value="expense">支出</option>
+                  <option value="income">収入</option>
+                </select></label
+              >
+              <label>カテゴリ<select id="recCategory"></select></label>
+              <label
+                >金額<input
+                  id="recAmount"
+                  type="text"
+                  inputmode="numeric"
+                  autocomplete="off"
+                  required
+              /></label>
+              <label
+                >毎月の日付<input id="recDay" type="number" min="1" max="31" value="1" required
+              /></label>
+              <label class="wide"
+                >内容<input id="recTitle" required placeholder="例：家賃、給与"
+              /></label>
+              <div class="wide actions">
+                <button id="recSubmit" class="primary" type="submit">定期登録を追加</button
+                ><button id="recCancel" class="secondary hidden" type="button">キャンセル</button>
+              </div>
+            </form>
+            <div id="recurringList" class="settings-list"></div>
+          </article>
+          <article class="panel">
+            <h3>データについて</h3>
+            <p class="small muted">
+              データはあなたのGoogleドライブのスプレッドシート「My
+              Kakeibo」に保存されます。下のボタンで全明細をCSV出力できます。
+            </p>
+            <button id="exportAll" class="secondary full">全明細をCSV出力</button>
+            <p class="privacy-link">
+              <a href="privacy.html" target="_blank" rel="noopener">プライバシーポリシー</a>
+            </p>
+          </article>
+        </section>
       </section>
-    </section>
-  </main>
-  <div id="busy" class="busy hidden"><div class="spinner"></div><span>処理中...</span></div>
-  <div id="toast" class="toast"></div>
-</body>
+    </main>
+    <div id="busy" class="busy hidden">
+      <div class="spinner"></div>
+      <span>処理中...</span>
+    </div>
+    <dialog id="confirmDialog" class="dialog">
+      <form method="dialog">
+        <p id="confirmMessage"></p>
+        <div class="actions">
+          <button class="secondary" value="cancel">キャンセル</button
+          ><button class="danger" value="ok">削除する</button>
+        </div>
+      </form>
+    </dialog>
+    <div id="toast" class="toast"></div>
+  </body>
 </html>
