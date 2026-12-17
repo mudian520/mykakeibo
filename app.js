@@ -136,7 +136,8 @@
     switchPage("home");
     setLoggedIn(false);
   }
-  function logout() {
+  async function logout() {
+    if (!(await confirmDialog("ログアウトしますか？", "ログアウト", "primary"))) return;
     store.forget();
     showLogin();
   }
