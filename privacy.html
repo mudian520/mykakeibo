@@ -1,63 +1,114 @@
 <!doctype html>
 <html lang="ja">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#176b55">
-  <title>プライバシーポリシー | マイ家計簿</title>
-  <link rel="stylesheet" href="style.css">
-  <link rel="icon" href="images/favicon.ico">
-</head>
-<body>
-  <header class="topbar">
-    <div><div class="brand">MY Kakeibo</div><div class="subtitle">プライバシーポリシー</div></div>
-  </header>
-  <main>
-    <article class="panel policy">
-      <h1>プライバシーポリシー</h1>
-      <p>「マイ家計簿」（以下「本アプリ」）における、利用者の情報の取り扱いを説明します。本アプリは mudian520 が運営しています。</p>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#176b55" />
+    <title>プライバシーポリシー | マイ家計簿</title>
+    <link rel="stylesheet" href="style.css" />
+    <link rel="icon" href="images/favicon.ico" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div>
+        <div class="brand">MY Kakeibo</div>
+        <div class="subtitle">プライバシーポリシー</div>
+      </div>
+    </header>
+    <main>
+      <article class="panel policy">
+        <h1>プライバシーポリシー</h1>
+        <p>
+          「マイ家計簿」（以下「本アプリ」）における、利用者の情報の取り扱いを説明します。本アプリは
+          mudian520 が運営しています。
+        </p>
 
-      <h2>1. 取得する情報と利用目的</h2>
-      <ul>
-        <li><b>メールアドレス</b>：ログイン中のアカウントを画面に表示するために使います。Googleから、アカウントを識別するIDなどの基本情報が併せて返される場合がありますが、本アプリは保存しません。</li>
-        <li><b>家計簿データ</b>（日付、金額、カテゴリ、内容、支払方法、メモ、定期登録の設定）：家計簿の記録、表示、集計に使います。</li>
-        <li><b>Googleドライブへのアクセス権</b>（<code>drive.file</code>）：本アプリが作成したファイルなど、利用者が本アプリに許可したファイルだけを扱います。ドライブ内のほかのファイルは読み取れません。</li>
-      </ul>
+        <h2>1. 取得する情報と利用目的</h2>
+        <ul>
+          <li>
+            <b>メールアドレス</b
+            >：ログイン中のアカウントを画面に表示するために使います。Googleから、アカウントを識別するIDなどの基本情報が併せて返される場合がありますが、本アプリは保存しません。
+          </li>
+          <li>
+            <b>家計簿データ</b
+            >（日付、金額、カテゴリ、内容、支払方法、メモ、カテゴリ、定期登録の設定）：家計簿の記録、表示、集計に使います。
+          </li>
+          <li>
+            <b>Googleドライブへのアクセス権</b
+            >（<code>drive.file</code>）：本アプリが作成したファイルなど、利用者が本アプリに許可したファイルだけを扱います。ドライブ内のほかのファイルは読み取れません。
+          </li>
+        </ul>
 
-      <h2>2. 保存場所</h2>
-      <ul>
-        <li>家計簿データは、<b>利用者本人のGoogleドライブ</b>にあるスプレッドシート「My Kakeibo」に保存します。</li>
-        <li>本アプリには独自のサーバーやデータベースがありません。利用者のブラウザがGoogleと直接通信するため、運営者は家計簿データやメールアドレスを受け取りません。</li>
-        <li>再ログインの手間を減らすため、Googleのアクセストークン（有効期間は約1時間）をブラウザの localStorage に保存します。ログアウトすると削除します。共用の端末では、使用後にログアウトしてください。</li>
-        <li>CSV出力したファイルは、利用者の端末に保存されます。</li>
-      </ul>
+        <h2>2. 保存場所</h2>
+        <ul>
+          <li>
+            家計簿データは、<b>利用者本人のGoogleドライブ</b>にあるスプレッドシート「My
+            Kakeibo」に保存します。
+          </li>
+          <li>
+            本アプリには独自のサーバーやデータベースがありません。利用者のブラウザがGoogleと直接通信するため、運営者は家計簿データやメールアドレスを受け取りません。
+          </li>
+          <li>
+            再ログインの手間を減らすため、Googleのアクセストークン（有効期間は約1時間）をブラウザの
+            localStorage
+            に保存します。ログアウトすると削除します。共用の端末では、使用後にログアウトしてください。
+          </li>
+          <li>CSV出力したファイルは、利用者の端末に保存されます。</li>
+        </ul>
 
-      <h2>3. 第三者への提供</h2>
-      <p>本アプリは、利用者の情報を販売、提供せず、広告にも利用しません。アクセス解析ツールは使っていません。</p>
-      <p>ただし、次の外部サービスを利用しており、各社がIPアドレスなどのアクセス情報を取得する場合があります。</p>
-      <ul>
-        <li>Google（ログイン、Googleドライブ、Googleスプレッドシート）：<a href="https://policies.google.com/privacy">Googleのプライバシーポリシー</a></li>
-        <li>GitHub Pages（本アプリの公開）：<a href="https://docs.github.com/ja/site-policy/privacy-policies/github-general-privacy-statement">GitHubのプライバシーステートメント</a></li>
-      </ul>
+        <h2>3. 第三者への提供</h2>
+        <p>
+          本アプリは、利用者の情報を販売、提供せず、広告にも利用しません。アクセス解析ツールは使っていません。
+        </p>
+        <p>
+          ただし、次の外部サービスを利用しており、各社がIPアドレスなどのアクセス情報を取得する場合があります。
+        </p>
+        <ul>
+          <li>
+            Google（ログイン、Googleドライブ、Googleスプレッドシート）：<a
+              href="https://policies.google.com/privacy"
+              >Googleのプライバシーポリシー</a
+            >
+          </li>
+          <li>
+            GitHub Pages（本アプリの公開）：<a
+              href="https://docs.github.com/ja/site-policy/privacy-policies/github-general-privacy-statement"
+              >GitHubのプライバシーステートメント</a
+            >
+          </li>
+        </ul>
 
-      <h2>4. Googleユーザーデータの取り扱い</h2>
-      <p>本アプリがGoogle APIから受け取る情報の使用と他のアプリへの転送は、限定的な使用（Limited Use）の要件を含め、<a href="https://developers.google.com/terms/api-services-user-data-policy">Google API サービスのユーザーデータに関するポリシー</a>に準拠します。</p>
+        <h2>4. Googleユーザーデータの取り扱い</h2>
+        <p>
+          本アプリがGoogle APIから受け取る情報の使用と他のアプリへの転送は、限定的な使用（Limited
+          Use）の要件を含め、<a
+            href="https://developers.google.com/terms/api-services-user-data-policy"
+            >Google API サービスのユーザーデータに関するポリシー</a
+          >に準拠します。
+        </p>
 
-      <h2>5. データの削除とアクセスの取り消し</h2>
-      <ul>
-        <li>家計簿データの削除：Googleドライブで「My Kakeibo」を削除し、ゴミ箱も空にします。</li>
-        <li>アクセス権の取り消し：<a href="https://myaccount.google.com/permissions">Googleアカウントの接続設定</a>で本アプリとの接続を削除します。ログアウトだけでは取り消されません。</li>
-      </ul>
+        <h2>5. データの削除とアクセスの取り消し</h2>
+        <ul>
+          <li>家計簿データの削除：Googleドライブで「My Kakeibo」を削除し、ゴミ箱も空にします。</li>
+          <li>
+            アクセス権の取り消し：<a href="https://myaccount.google.com/permissions"
+              >Googleアカウントの接続設定</a
+            >で本アプリとの接続を削除します。ログアウトだけでは取り消されません。
+          </li>
+        </ul>
 
-      <h2>6. 改定</h2>
-      <p>内容を変更する場合は、このページで公開します。</p>
+        <h2>6. 改定</h2>
+        <p>内容を変更する場合は、このページで公開します。</p>
 
-      <h2>7. お問い合わせ</h2>
-      <p><a href="https://github.com/mudian520/mykakeibo/issues">GitHubのIssues</a>からご連絡ください。Issuesは公開されるため、個人情報は書かないでください。</p>
+        <h2>7. お問い合わせ</h2>
+        <p>
+          <a href="https://github.com/mudian520/mykakeibo/issues">GitHubのIssues</a
+          >からご連絡ください。Issuesは公開されるため、個人情報は書かないでください。
+        </p>
 
-      <p class="muted small">制定日：2026年12月17日</p>
-      <p><a href="./">マイ家計簿に戻る</a></p>
-    </article>
-  </main>
-</body>
+        <p class="muted small">制定日：2026年12月17日</p>
+        <p><a href="./">マイ家計簿に戻る</a></p>
+      </article>
+    </main>
+  </body>
 </html>
