@@ -562,3 +562,7 @@ button {
   white-space: pre-line;
   overflow-wrap: anywhere;
 }
+
+.tx-icon.expense {
+  color: #d05b54;
+}
