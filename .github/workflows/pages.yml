@@ -70,7 +70,7 @@ jobs:
       - name: 公開ファイルをまとめる
         run: |
           mkdir _site
-          cp -r index.html style.css app.js store.js config.js site.webmanifest images _site/
+          cp -r index.html privacy.html style.css app.js store.js config.js site.webmanifest images _site/
 
       - uses: actions/configure-pages@v6
 

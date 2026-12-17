@@ -40,3 +40,5 @@ button{cursor:pointer}.primary,.secondary,.ghost{border:0;border-radius:9px;padd
 .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#243b31;color:white;padding:11px 18px;border-radius:20px;font-size:12px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:30}.toast.show{opacity:1}
 .hidden-frame{display:none;width:0;height:0;border:0}
 @media(max-width:420px){main{padding:14px 10px 80px}.panel{padding:13px}.tab{padding:10px 8px;font-size:12px}.summary{padding:12px 8px}.tx-actions{flex-direction:column}.form-grid{gap:10px}}
+
+.policy{font-size:13px;line-height:1.8;overflow-wrap:anywhere}.policy h1{font-size:21px;margin:4px 0 14px}.policy h2{font-size:15px;margin:24px 0 8px}.policy ul{padding-left:20px}.policy a,.privacy-link a{color:var(--green)}.privacy-link{text-align:center;font-size:12px;margin:24px 0 0}
