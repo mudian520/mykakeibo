@@ -409,30 +409,6 @@ button {
   white-space: nowrap;
   min-width: 0;
 }
-.category-bars {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-.cat-row {
-  font-size: 12px;
-}
-.cat-row-head {
-  display: flex;
-  justify-content: space-between;
-  margin-bottom: 5px;
-}
-.track {
-  height: 8px;
-  background: var(--soft);
-  border-radius: 9px;
-  overflow: hidden;
-}
-.fill {
-  height: 100%;
-  background: #49a384;
-  border-radius: 9px;
-}
 .settings-list {
   margin-top: 12px;
 }
