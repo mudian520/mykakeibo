@@ -480,8 +480,8 @@
     $("scrollTop").disabled = window.scrollY <= 8;
     $("scrollBottom").disabled = window.scrollY >= max - 8;
   }
-  // 触っていない間は透明にして、触る・スクロールすると元に戻す
-  const DIM_AFTER_MS = 2500;
+  // 1秒触っていない間は透明にして、触る・スクロールすると元に戻す
+  const DIM_AFTER_MS = 1000;
   let dimTimer;
   function wakeScrollButtons() {
     $("scrollBtns").classList.remove("dim");
