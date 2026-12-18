@@ -480,13 +480,24 @@
     $("scrollTop").disabled = window.scrollY <= 8;
     $("scrollBottom").disabled = window.scrollY >= max - 8;
   }
-  // 2.5秒触っていない間は透明にして、触る・スクロールすると元に戻す
-  const DIM_AFTER_MS = 2500;
-  let dimTimer;
-  function wakeScrollButtons() {
-    $("scrollBtns").classList.remove("dim");
+  // 2.5秒触っていない間は薄く（透明度90%）して、触る・スクロールすると元に戻す。
+  // 薄い状態から最初に触ったときは、ボタンが先に反応しないよう、少しの間だけ操作を通さない
+  // （ほかのボタンを押そうとした指が、フローティングボタンに当たらないようにする）
+  const DIM_AFTER_MS = 2500,
+    ARM_AFTER_MS = 400;
+  let dimTimer, armTimer;
+  function wakeScrollButtons(event) {
+    const el = $("scrollBtns"),
+      gesture = event && ["pointerdown", "touchstart", "scroll", "wheel"].includes(event.type);
+    if (el.classList.contains("dim") && gesture) el.classList.add("shield");
+    // 触っている間は、操作を通さない時間を延ばす
+    if (el.classList.contains("shield")) {
+      clearTimeout(armTimer);
+      armTimer = setTimeout(() => el.classList.remove("shield"), ARM_AFTER_MS);
+    }
+    el.classList.remove("dim");
     clearTimeout(dimTimer);
-    dimTimer = setTimeout(() => $("scrollBtns").classList.add("dim"), DIM_AFTER_MS);
+    dimTimer = setTimeout(() => el.classList.add("dim"), DIM_AFTER_MS);
   }
   function scrollToEdge(toBottom) {
     window.scrollTo({
@@ -816,7 +827,16 @@
     on("scrollBottom", "click", () => scrollToEdge(true));
     window.addEventListener("scroll", updateScrollButtons, { passive: true });
     window.addEventListener("resize", updateScrollButtons);
-    for (const event of ["pointerdown", "touchstart", "scroll", "wheel", "keydown", "mousemove"])
+    for (const event of [
+      "pointerdown",
+      "pointerup",
+      "touchstart",
+      "touchend",
+      "scroll",
+      "wheel",
+      "keydown",
+      "mousemove",
+    ])
       window.addEventListener(event, wakeScrollButtons, { passive: true });
     wakeScrollButtons();
     // 画面の切り替えや一覧の増減で高さが変わったときも、ボタンの状態を更新する
