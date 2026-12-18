@@ -505,6 +505,57 @@
       behavior: "smooth",
     });
   }
+  // 画面を左右にスワイプして、隣のタブに切り替える（左へ→次のタブ、右へ→前のタブ）
+  const SWIPE_MIN_X = 70,
+    SWIPE_MAX_MS = 700;
+  function setupSwipeTabs() {
+    let start = null;
+    // 入力欄・スライダー・横スクロールできる場所・ダイアログ内では切り替えない
+    const blocked = (el) => {
+      if (!el.closest) return true;
+      if (el.closest("input, select, textarea, dialog, .scroll-btns")) return true;
+      for (let n = el; n && n !== document.body; n = n.parentElement)
+        if (
+          n.scrollWidth > n.clientWidth + 1 &&
+          /(auto|scroll)/.test(getComputedStyle(n).overflowX)
+        )
+          return true;
+      return false;
+    };
+    document.addEventListener(
+      "touchstart",
+      (e) => {
+        const t = e.touches[0];
+        start =
+          e.touches.length === 1 && !blocked(e.target)
+            ? { x: t.clientX, y: t.clientY, time: Date.now() }
+            : null;
+      },
+      { passive: true },
+    );
+    document.addEventListener(
+      "touchend",
+      (e) => {
+        if (!start) return;
+        const t = e.changedTouches[0],
+          dx = t.clientX - start.x,
+          dy = t.clientY - start.y,
+          fast = Date.now() - start.time <= SWIPE_MAX_MS;
+        start = null;
+        if (!fast || Math.abs(dx) < SWIPE_MIN_X || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+        if (document.querySelector("dialog[open]")) return;
+        const tabs = [...document.querySelectorAll(".tab")],
+          i = tabs.findIndex((x) => x.classList.contains("active")),
+          next = tabs[i + (dx < 0 ? 1 : -1)];
+        if (next && next.offsetParent) {
+          openTab(next.dataset.page);
+          window.scrollTo(0, 0);
+        }
+      },
+      { passive: true },
+    );
+  }
+
   function switchPage(page) {
     document
       .querySelectorAll(".page")
@@ -852,6 +903,7 @@
     document
       .querySelectorAll(".tab")
       .forEach((b) => b.addEventListener("click", () => openTab(b.dataset.page)));
+    setupSwipeTabs();
     document.body.addEventListener("click", (e) => {
       const button = e.target.closest("button");
       if (!button) return;
