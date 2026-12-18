@@ -348,7 +348,7 @@
             kind === "cat"
               ? `<i class="swatch" style="background:${colorOf(item.name, item.type)}"></i>`
               : "";
-        return `<div class="setting-row"><span class="row-name">${swatch}${escapeHtml(item.name)}</span><div class="row-actions"><button class="mini" data-${kind}-edit="${id}">編集</button>${arrow(item, "up", "上", i === 0)}${arrow(item, "down", "下", i === items.length - 1)}<button class="mini${item.active ? " stop" : ""}" data-${kind}-toggle="${id}">${item.active ? "停止" : "再開"}</button></div></div>`;
+        return `<div class="setting-row"><span class="row-name">${swatch}${escapeHtml(item.name)}</span><div class="row-actions">${arrow(item, "up", "上", i === 0)}${arrow(item, "down", "下", i === items.length - 1)}<button class="mini" data-${kind}-edit="${id}">編集</button><button class="mini${item.active ? " stop" : ""}" data-${kind}-toggle="${id}">${item.active ? "停止" : "再開"}</button></div></div>`;
       })
       .join("");
   }
