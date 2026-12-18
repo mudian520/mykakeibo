@@ -78,7 +78,8 @@
   }
 
   // ---------- 金額の入力（3桁区切り） ----------
-  const digitsOf = (text) => text.normalize("NFKC").replace(/\D/g, "");
+  // 小数点より後ろは無視する（円単位）
+  const digitsOf = (text) => text.normalize("NFKC").split(".")[0].replace(/\D/g, "");
   const formatAmount = (value) => {
     const digits = digitsOf(String(value)).slice(0, 12);
     return digits ? Number(digits).toLocaleString("ja-JP") : "";
@@ -154,21 +155,27 @@
   }
 
   // ---------- 入力欄の選択肢 ----------
+  // 統計の年の選択肢。明細がある年も含め、選択中の年は保つ
+  function fillYears() {
+    const select = $("statsYear"),
+      thisYear = Number(today().slice(0, 4)),
+      years = new Set([
+        ...Array.from({ length: 7 }, (_, i) => thisYear - i),
+        ...state.transactions.map((t) => Number(t.date.slice(0, 4))),
+      ]);
+    const keep = select.value || String(thisYear);
+    select.innerHTML = [...years]
+      .filter(Boolean)
+      .sort((a, b) => b - a)
+      .map((y) => `<option>${y}</option>`)
+      .join("");
+    select.value = keep;
+  }
   function initializeControls() {
     const month = today().slice(0, 7),
       year = Number(month.slice(0, 4));
     $("homeMonth").value = $("entryListMonth").value = month;
     $("entryDate").value = today();
-    const years = new Set([
-      ...Array.from({ length: 7 }, (_, i) => year - i),
-      ...state.transactions.map((t) => Number(t.date.slice(0, 4))),
-    ]);
-    $("statsYear").innerHTML = [...years]
-      .filter(Boolean)
-      .sort((a, b) => b - a)
-      .map((y) => `<option>${y}</option>`)
-      .join("");
-    $("statsYear").value = year;
   }
   // keep には、停止中でも残したい現在の値を指定する
   function fillSelect(id, items, keep = $(id).value) {
@@ -323,7 +330,7 @@
     $("recurringList").innerHTML = listHtml(
       state.recurring,
       (r) =>
-        `<div class="setting-row"><span>${escapeHtml(r.title)} ・ ${yen(r.amount)} / 毎月${r.day}日</span><div class="tx-actions"><button class="mini" data-rec-edit="${escapeHtml(r.id)}">編集</button><button class="mini" data-rec-delete="${escapeHtml(r.id)}">削除</button></div></div>`,
+        `<div class="setting-row${r.active ? "" : " stopped"}"><span>${escapeHtml(r.title)} ・ ${yen(r.amount)} / 毎月${r.day}日${r.active ? "" : "（停止中）"}</span><div class="row-actions"><button class="mini" data-rec-edit="${escapeHtml(r.id)}">編集</button><button class="mini${r.active ? " stop" : ""}" data-rec-toggle="${escapeHtml(r.id)}">${r.active ? "停止" : "再開"}</button><button class="mini" data-rec-delete="${escapeHtml(r.id)}">削除</button></div></div>`,
       "定期登録はありません。",
     );
   }
@@ -332,6 +339,10 @@
       from = $("searchFrom").value,
       to = $("searchTo").value,
       type = $("searchType").value;
+    if (from && to && from > to) {
+      $("searchResults").innerHTML = emptyText("開始日が終了日より後になっています。");
+      return;
+    }
     const list = state.transactions.filter(
       (t) =>
         (!keyword ||
@@ -351,6 +362,7 @@
     fillEntryCategories();
     fillRecurringCategories();
     fillSelect("entryMethod", state.methods);
+    fillYears();
     renderHome();
     renderEntryList();
     renderStats();
@@ -445,7 +457,10 @@
     if (!(await confirmDialog(summary, "保存する", "primary"))) return;
     mutate("saveTransaction", data, "保存しました", () => {
       resetEntry();
-      $("entryMessage").textContent = "保存しました。";
+      // 登録した明細が一覧に出るよう、その月を表示する
+      $("entryListMonth").value = data.date.slice(0, 7);
+      if (data.id) switchPage(editReturnPage);
+      else $("entryMessage").textContent = "保存しました。";
     });
   }
 
@@ -518,7 +533,7 @@
   async function toggleItem(action, items, id, label) {
     const item = items.find((x) => x.id === id);
     if (!item) return;
-    const message = `${label}「${item.name}」を停止しますか？`;
+    const message = `${label}「${item.name ?? item.title}」を停止しますか？`;
     if (item.active && !(await confirmDialog(message, "停止する", "warning"))) return;
     mutate(action, { id }, "変更しました");
   }
@@ -560,6 +575,7 @@
     methodDown: (id) => mutate("moveMethod", { id, offset: 1 }, "並び順を変更しました"),
     methodToggle: (id) => toggleItem("toggleMethod", state.methods, id, "支払方法"),
     recEdit: editRecurring,
+    recToggle: (id) => toggleItem("toggleRecurring", state.recurring, id, "定期登録"),
     recDelete: (id) => confirmDelete("定期登録を削除しますか？", "deleteRecurring", id),
   };
   document.addEventListener("DOMContentLoaded", () => {
