@@ -822,3 +822,35 @@ html[data-theme="dark"] .day-out {
   min-width: 3px;
   border-radius: 2px 2px 0 0;
 }
+
+.scroll-btns {
+  position: fixed;
+  right: max(14px, env(safe-area-inset-right));
+  bottom: max(18px, calc(env(safe-area-inset-bottom) + 10px));
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  z-index: 20;
+}
+.scroll-btns button {
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--green);
+  color: #fff;
+  font-size: 15px;
+  line-height: 1;
+  box-shadow: 0 4px 14px #00000040;
+  display: grid;
+  place-items: center;
+}
+.scroll-btns button:disabled {
+  background: var(--tab-bg);
+  color: var(--muted);
+  box-shadow: 0 0 0 1px var(--line2);
+}
+.toast {
+  z-index: 30;
+}

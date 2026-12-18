@@ -97,9 +97,15 @@ window.KakeiboStore = (() => {
         } catch (e) {}
         pending?.resolve();
       },
-      error_callback: () =>
+      error_callback: (e) =>
         pending?.reject(
-          new Error("Googleに接続できませんでした。もう一度ボタンを押してください。"),
+          new Error(
+            e?.type === "popup_failed_to_open"
+              ? "Googleの画面を開けませんでした。ポップアップのブロックを解除して、もう一度お試しください。"
+              : e?.type === "popup_closed"
+                ? "Googleの画面が閉じられました。もう一度お試しください。"
+                : "Googleに接続できませんでした。もう一度ボタンを押してください。",
+          ),
         ),
     });
   }

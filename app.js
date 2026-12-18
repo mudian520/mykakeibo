@@ -59,28 +59,36 @@
       $("busy").classList.add("hidden");
     }
   }
-  // 保存してから最新のデータを読み直す
   // 接続の有効期限が切れていたら、保存の前に知らせて、再接続してから続ける
-  // （確認ボタンの操作の中でGoogleの画面を開くので、ブラウザに止められにくい）
   async function ensureConnected() {
     if (store.connected()) return true;
+    // ブラウザは、ボタンを押した操作の中で開いたGoogleの画面しか許可しない。
+    // ダイアログが閉じるのを待つと止められるので、ボタンを押した瞬間に開く
+    let connecting = null;
+    const connectNow = () => {
+      connecting = store.connect();
+      connecting.catch(() => {});
+    };
+    $("confirmOk").addEventListener("click", connectNow, { once: true });
     const ok = await confirmDialog(
       "Googleとの接続の有効期限が切れました。\n再接続してから保存します。",
       "再接続する",
       "primary",
     );
-    if (!ok) {
+    $("confirmOk").removeEventListener("click", connectNow);
+    if (!ok || !connecting) {
       showToast("保存していません。入力内容は残っています。");
       return false;
     }
     try {
-      await store.connect();
+      await connecting;
       return true;
     } catch (e) {
       showToast(e.message);
       return false;
     }
   }
+  // 保存してから最新のデータを読み直す
   async function mutate(action, data, message, afterSave) {
     if (!(await ensureConnected())) return;
     return run(async () => {
@@ -169,7 +177,7 @@
   }
   function setLoggedIn(loggedIn) {
     $("loginView").classList.toggle("hidden", loggedIn);
-    for (const id of ["appView", "logoutBtn", "switchBtn"])
+    for (const id of ["appView", "logoutBtn", "switchBtn", "scrollBtns"])
       $(id).classList.toggle("hidden", !loggedIn);
   }
   function login() {
@@ -476,6 +484,18 @@
     renderStats();
     renderSettings();
     if ($("searchResults").innerHTML) search();
+  }
+  // ---------- 右下の上下ボタン ----------
+  function updateScrollButtons() {
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    $("scrollTop").disabled = window.scrollY <= 8;
+    $("scrollBottom").disabled = window.scrollY >= max - 8;
+  }
+  function scrollToEdge(toBottom) {
+    window.scrollTo({
+      top: toBottom ? document.documentElement.scrollHeight : 0,
+      behavior: "smooth",
+    });
   }
   function switchPage(page) {
     document
@@ -795,6 +815,11 @@
     on("addCategory", "click", addCategory);
     on("addMethod", "click", addMethod);
     on("exportAll", "click", exportCsv);
+    on("scrollTop", "click", () => scrollToEdge(false));
+    on("scrollBottom", "click", () => scrollToEdge(true));
+    window.addEventListener("scroll", updateScrollButtons, { passive: true });
+    // 画面の切り替えや一覧の増減で高さが変わったときも、ボタンの状態を更新する
+    new ResizeObserver(updateScrollButtons).observe(document.body);
     rgbIds.forEach((id) => on(id, "input", showRgb));
     on("themeBtn", "click", toggleTheme);
     prefersDark.addEventListener("change", applyTheme);
