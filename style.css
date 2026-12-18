@@ -830,3 +830,19 @@ html[data-theme="dark"] .day-out {
 .toast {
   z-index: 30;
 }
+
+.scroll-btns {
+  transition:
+    opacity 0.2s,
+    visibility 0.2s;
+}
+.scroll-btns.idle {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.scroll-btns.dim {
+  opacity: 0;
+  pointer-events: none;
+}
