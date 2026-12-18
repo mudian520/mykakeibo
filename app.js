@@ -27,6 +27,11 @@
       /[&<>"']/g,
       (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c],
     );
+  // カテゴリの色。色が未設定・不正な場合は灰色にする
+  const colorOf = (name, type = "expense") => {
+    const color = state.categories.find((c) => c.name === name && c.type === type)?.color;
+    return /^#[0-9a-f]{6}$/i.test(color) ? color : "#9aa5a0";
+  };
   const emptyText = (text) => `<p class="muted small">${text}</p>`;
   const listHtml = (items, render, empty) =>
     items.length ? items.map(render).join("") : emptyText(empty);
@@ -81,7 +86,7 @@
   // 小数点より後ろは無視する（円単位）
   const digitsOf = (text) => text.normalize("NFKC").split(".")[0].replace(/\D/g, "");
   const formatAmount = (value) => {
-    const digits = digitsOf(String(value)).slice(0, 12);
+    const digits = digitsOf(String(value)).slice(0, 9);
     return digits ? Number(digits).toLocaleString("ja-JP") : "";
   };
   const amountOf = (id) => Number(digitsOf($(id).value));
@@ -95,6 +100,36 @@
     for (let count = 0; count < before && position < input.value.length; position++)
       if (/\d/.test(input.value[position])) count++;
     input.setSelectionRange(position, position);
+  }
+
+  // ---------- テーマ（ライト／ダーク） ----------
+  const THEME_KEY = "kakeiboTheme";
+  const prefersDark = window.matchMedia("(prefers-color-scheme: dark)");
+  function savedTheme() {
+    try {
+      return localStorage.getItem(THEME_KEY);
+    } catch (e) {
+      return null;
+    }
+  }
+  // 選んだことがなければ、端末の設定に従う
+  function applyTheme() {
+    const saved = savedTheme(),
+      dark = saved ? saved === "dark" : prefersDark.matches;
+    document.documentElement.dataset.theme = dark ? "dark" : "light";
+    document.querySelector('meta[name="theme-color"]').content = dark ? "#10231c" : "#176b55";
+    $("themeBtn").textContent = dark ? "☀️" : "🌙";
+    $("themeBtn").setAttribute(
+      "aria-label",
+      dark ? "ライトモードに切り替え" : "ダークモードに切り替え",
+    );
+  }
+  function toggleTheme() {
+    const dark = document.documentElement.dataset.theme === "dark";
+    try {
+      localStorage.setItem(THEME_KEY, dark ? "light" : "dark");
+    } catch (e) {}
+    applyTheme();
   }
 
   // ---------- ログイン ----------
@@ -133,7 +168,7 @@
     resetEntry();
     resetRecurring();
     resetSearch();
-    $("newCategory").value = $("newMethod").value = $("loginError").textContent = "";
+    $("loginError").textContent = "";
     renderAll();
     switchPage("home");
     setLoggedIn(false);
@@ -212,15 +247,9 @@
     $(id).innerHTML = listHtml(
       Object.entries(totals).sort((a, b) => b[1] - a[1]),
       ([name, value]) =>
-        `<div class="cat-row"><div class="cat-row-head"><span>${escapeHtml(name)}</span><b>${yen(value)}</b></div><div class="track"><div class="fill" style="width:${(value / max) * 100}%"></div></div></div>`,
+        `<div class="cat-row"><div class="cat-row-head"><span>${escapeHtml(name)}</span><b>${yen(value)}</b></div><div class="track"><div class="fill" style="width:${(value / max) * 100}%;background:${colorOf(name)}"></div></div></div>`,
       empty,
     );
-  }
-  // 色はカテゴリ名から決めるので、ランダムに見えて、再表示しても変わらない
-  function pieColor(name) {
-    let h = 0;
-    for (const ch of name) h = (h * 31 + ch.codePointAt(0)) % 360;
-    return `hsl(${(h * 7) % 360} 60% 52%)`;
   }
   // 円グラフ（中央をくり抜いたドーナツ型）
   function renderCategoryPie(id, list, empty) {
@@ -234,7 +263,7 @@
     let start = 0;
     const slices = entries.map(([name, value]) => {
       const end = start + (value / total) * 100,
-        color = pieColor(name),
+        color = colorOf(name),
         part = `${color} ${start}% ${end}%`;
       start = end;
       return { name, value, color, part, percent: (value / total) * 100 };
@@ -308,15 +337,19 @@
     renderChart(year);
     renderCategoryBars("yearCategory", list, "データはありません。");
   }
-  // 並び替え・停止ボタンが付いた一覧。kind は data 属性の接頭辞
+  // 編集・並び替え・停止ボタンが付いた一覧。kind は data 属性の接頭辞
   function orderedRows(items, kind) {
     const arrow = (item, direction, label, disabled) =>
       `<button class="mini" data-${kind}-${direction}="${escapeHtml(item.id)}" aria-label="${escapeHtml(item.name)}を${label}へ移動" ${disabled ? "disabled" : ""}>${label === "上" ? "↑" : "↓"}</button>`;
     return items
-      .map(
-        (item, i) =>
-          `<div class="setting-row"><span>${escapeHtml(item.name)}</span><div class="row-actions">${arrow(item, "up", "上", i === 0)}${arrow(item, "down", "下", i === items.length - 1)}<button class="mini${item.active ? " stop" : ""}" data-${kind}-toggle="${escapeHtml(item.id)}">${item.active ? "停止" : "再開"}</button></div></div>`,
-      )
+      .map((item, i) => {
+        const id = escapeHtml(item.id),
+          swatch =
+            kind === "cat"
+              ? `<i class="swatch" style="background:${colorOf(item.name, item.type)}"></i>`
+              : "";
+        return `<div class="setting-row"><span class="row-name">${swatch}${escapeHtml(item.name)}</span><div class="row-actions"><button class="mini" data-${kind}-edit="${id}">編集</button>${arrow(item, "up", "上", i === 0)}${arrow(item, "down", "下", i === items.length - 1)}<button class="mini${item.active ? " stop" : ""}" data-${kind}-toggle="${id}">${item.active ? "停止" : "再開"}</button></div></div>`;
+      })
       .join("");
   }
   function renderSettings() {
@@ -517,10 +550,96 @@
   }
 
   // ---------- 設定・CSV ----------
-  function addName(inputId, action, data, message) {
-    const name = $(inputId).value.trim();
-    if (!name) return showToast("名前を入力してください");
-    mutate(action, { ...data, name }, message, () => ($(inputId).value = ""));
+  // 名前（と色）を入力するダイアログ。color を渡すと、RGBの色選択が出る
+  const rgbIds = ["editR", "editG", "editB"];
+  const hexOf = () =>
+    "#" + rgbIds.map((id) => Number($(id).value).toString(16).padStart(2, "0")).join("");
+  function showRgb() {
+    rgbIds.forEach((id) => ($(id + "v").textContent = $(id).value));
+    $("editPreview").style.background = hexOf();
+    $("editHex").textContent = hexOf().toUpperCase();
+  }
+  function setRgb(color) {
+    const n = parseInt(color.slice(1), 16);
+    [(n >> 16) & 255, (n >> 8) & 255, n & 255].forEach((v, i) => ($(rgbIds[i]).value = v));
+    showRgb();
+  }
+  function editDialog({ title, name = "", withType = false, color = null }) {
+    const dialog = $("editDialog");
+    $("editTitle").textContent = title;
+    $("editName").value = name;
+    $("editType").value = "expense";
+    $("editTypeRow").classList.toggle("hidden", !withType);
+    $("editColorRow").classList.toggle("hidden", color === null);
+    if (color !== null) setRgb(color);
+    dialog.returnValue = "";
+    dialog.showModal();
+    return new Promise((resolve) =>
+      dialog.addEventListener(
+        "close",
+        () =>
+          resolve(
+            dialog.returnValue === "ok"
+              ? {
+                  name: $("editName").value.trim(),
+                  type: $("editType").value,
+                  color: color === null ? "" : hexOf(),
+                }
+              : null,
+          ),
+        { once: true },
+      ),
+    );
+  }
+  async function addCategory() {
+    const r = await editDialog({
+      title: "カテゴリを追加",
+      withType: true,
+      color: store.nextColor(state.categories),
+    });
+    if (r) mutate("addCategory", r, "カテゴリを追加しました");
+  }
+  async function addMethod() {
+    const r = await editDialog({ title: "支払方法を追加" });
+    if (r) mutate("addMethod", { name: r.name }, "支払方法を追加しました");
+  }
+  // 名前を変えるときは、過去の明細などもまとめて変わることを確認する
+  async function renameConfirmed(label, oldName, newName, transactions, recurring) {
+    const message = [
+      `${label}「${oldName}」を「${newName}」に変更します。`,
+      `過去の明細${transactions}件${recurring === null ? "" : `、定期登録${recurring}件`}の名前も一緒に変わります。`,
+    ].join("\n");
+    return confirmDialog(message, "変更する", "primary");
+  }
+  async function editCategory(id) {
+    const c = state.categories.find((x) => x.id === id);
+    if (!c) return;
+    const before = colorOf(c.name, c.type),
+      r = await editDialog({ title: "カテゴリを編集", name: c.name, color: before });
+    if (!r || (r.name === c.name && r.color === before)) return;
+    if (r.name !== c.name) {
+      const same = (x) => x.type === c.type && x.category === c.name;
+      if (
+        !(await renameConfirmed(
+          "カテゴリ",
+          c.name,
+          r.name,
+          state.transactions.filter(same).length,
+          state.recurring.filter(same).length,
+        ))
+      )
+        return;
+    }
+    mutate("editCategory", { id, name: r.name, color: r.color }, "変更しました");
+  }
+  async function editMethod(id) {
+    const m = state.methods.find((x) => x.id === id);
+    if (!m) return;
+    const r = await editDialog({ title: "支払方法を編集", name: m.name });
+    if (!r || r.name === m.name) return;
+    const count = state.transactions.filter((t) => t.method === m.name).length;
+    if (!(await renameConfirmed("支払方法", m.name, r.name, count, null))) return;
+    mutate("editMethod", { id, name: r.name }, "変更しました");
   }
   async function confirmDelete(message, action, id) {
     if (!(await confirmDialog(message))) return;
@@ -568,6 +687,8 @@
   const listActions = {
     edit: editTx,
     delete: (id) => confirmDelete("この明細を削除しますか？", "deleteTransaction", id),
+    catEdit: editCategory,
+    methodEdit: editMethod,
     catToggle: (id) => toggleItem("toggleCategory", state.categories, id, "カテゴリ"),
     catUp: (id) => mutate("moveCategory", { id, offset: -1 }, "並び順を変更しました"),
     catDown: (id) => mutate("moveCategory", { id, offset: 1 }, "並び順を変更しました"),
@@ -595,16 +716,13 @@
     on("statsYear", "change", renderStats);
     on("searchBtn", "click", search);
     on("searchClear", "click", resetSearch);
-    on("addCategory", "click", () =>
-      addName(
-        "newCategory",
-        "addCategory",
-        { type: $("newCategoryType").value },
-        "カテゴリを追加しました",
-      ),
-    );
-    on("addMethod", "click", () => addName("newMethod", "addMethod", {}, "支払方法を追加しました"));
+    on("addCategory", "click", addCategory);
+    on("addMethod", "click", addMethod);
     on("exportAll", "click", exportCsv);
+    rgbIds.forEach((id) => on(id, "input", showRgb));
+    on("themeBtn", "click", toggleTheme);
+    prefersDark.addEventListener("change", applyTheme);
+    applyTheme();
     for (const id of ["entryAmount", "recAmount"]) {
       on(id, "input", formatAmountInput);
       on(id, "compositionend", formatAmountInput);

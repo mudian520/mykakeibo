@@ -8,6 +8,33 @@
   --muted: #718079;
   --line: #e5ece8;
   --bg: #f5f8f6;
+  --card: #fff;
+  --tab-bg: #e9efeb;
+  --text2: #53645b;
+  --line2: #dce5df;
+  --soft: #edf2ef;
+  --busy: #ffffffb8;
+  --accent: var(--green);
+}
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --green2: #1d3a31;
+  --ink: #e3ece7;
+  --muted: #93a39b;
+  --line: #2c3a34;
+  --bg: #0f1713;
+  --card: #18231e;
+  --tab-bg: #223029;
+  --text2: #b4c2ba;
+  --line2: #33443c;
+  --soft: #243229;
+  --busy: #0f1713b8;
+  --accent: #5fd0aa;
+}
+input,
+select,
+textarea {
+  color: var(--ink);
 }
 body {
   margin: 0;
@@ -45,7 +72,7 @@ main {
 .login-panel {
   max-width: 420px;
   margin: 10vh auto;
-  background: #fff;
+  background: var(--card);
   border-radius: 18px;
   padding: 34px 24px;
   text-align: center;
@@ -57,7 +84,7 @@ main {
   margin: auto;
   border-radius: 18px;
   background: var(--green2);
-  color: var(--green);
+  color: var(--accent);
   font-size: 32px;
   font-weight: 800;
   display: grid;
@@ -94,12 +121,12 @@ main {
 }
 .month-label {
   font-weight: 700;
-  color: var(--green);
+  color: var(--accent);
 }
 .tabs {
   display: flex;
   gap: 5px;
-  background: #e9efeb;
+  background: var(--tab-bg);
   border-radius: 12px;
   padding: 5px;
   margin-bottom: 20px;
@@ -111,13 +138,13 @@ main {
   padding: 10px 12px;
   border-radius: 9px;
   white-space: nowrap;
-  color: #68776f;
+  color: var(--text2);
   font-weight: 700;
   flex: 1;
 }
 .tab.active {
-  background: #fff;
-  color: var(--green);
+  background: var(--card);
+  color: var(--accent);
   box-shadow: 0 2px 7px #183d2a12;
 }
 .page h2 {
@@ -138,10 +165,10 @@ input,
 select,
 textarea {
   font: inherit;
-  border: 1px solid #dce5df;
+  border: 1px solid var(--line2);
   border-radius: 9px;
   padding: 11px;
-  background: #fff;
+  background: var(--card);
   color: var(--ink);
   width: 100%;
   min-width: 0;
@@ -161,7 +188,7 @@ input::-webkit-date-and-time-value {
 }
 label {
   font-size: 12px;
-  color: #53645b;
+  color: var(--text2);
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -175,7 +202,7 @@ label {
   margin-bottom: 14px;
 }
 .summary {
-  background: #fff;
+  background: var(--card);
   border: 1px solid var(--line);
   border-radius: 13px;
   padding: 14px 11px;
@@ -198,10 +225,10 @@ label {
   color: #d05b54;
 }
 .balance strong {
-  color: var(--green);
+  color: var(--accent);
 }
 .panel {
-  background: #fff;
+  background: var(--card);
   border: 1px solid var(--line);
   border-radius: 14px;
   padding: 16px;
@@ -220,7 +247,7 @@ label {
   align-items: center;
   gap: 11px;
   padding: 12px 0;
-  border-bottom: 1px solid #edf1ee;
+  border-bottom: 1px solid var(--line);
 }
 .tx:last-child {
   border: 0;
@@ -229,10 +256,10 @@ label {
   width: 38px;
   height: 38px;
   border-radius: 12px;
-  background: #f0f5f2;
+  background: var(--soft);
   display: grid;
   place-items: center;
-  color: var(--green);
+  color: var(--accent);
   font-weight: 800;
   flex: none;
 }
@@ -267,8 +294,8 @@ label {
 }
 .mini {
   border: 0;
-  background: #f2f5f3;
-  color: #516159;
+  background: var(--soft);
+  color: var(--text2);
   border-radius: 7px;
   padding: 6px 8px;
   font-size: 11px;
@@ -301,8 +328,8 @@ button {
   color: white;
 }
 .secondary {
-  background: #edf2ef;
-  color: #43544b;
+  background: var(--soft);
+  color: var(--text2);
 }
 .ghost {
   background: #ffffff22;
@@ -314,7 +341,7 @@ button {
 }
 .message {
   font-size: 12px;
-  color: var(--green);
+  color: var(--accent);
   margin: 0;
 }
 .two-col {
@@ -397,7 +424,7 @@ button {
 }
 .track {
   height: 8px;
-  background: #edf2ef;
+  background: var(--soft);
   border-radius: 9px;
   overflow: hidden;
 }
@@ -414,7 +441,7 @@ button {
   justify-content: space-between;
   align-items: center;
   padding: 10px 0;
-  border-top: 1px solid #edf1ee;
+  border-top: 1px solid var(--line);
   font-size: 12px;
   gap: 10px;
 }
@@ -430,7 +457,7 @@ button {
 .busy {
   position: fixed;
   inset: 0;
-  background: #ffffffb8;
+  background: var(--busy);
   z-index: 20;
   display: flex;
   align-items: center;
@@ -441,7 +468,7 @@ button {
 .spinner {
   width: 22px;
   height: 22px;
-  border: 3px solid #dce8e1;
+  border: 3px solid var(--line2);
   border-top-color: var(--green);
   border-radius: 50%;
   animation: spin 0.8s linear infinite;
@@ -509,7 +536,7 @@ button {
 }
 .policy a,
 .privacy-link a {
-  color: var(--green);
+  color: var(--accent);
 }
 .privacy-link {
   text-align: center;
@@ -640,7 +667,7 @@ button {
   align-items: center;
   gap: 8px;
   padding: 6px 0;
-  border-top: 1px solid #edf1ee;
+  border-top: 1px solid var(--line);
 }
 .pie-legend i {
   width: 12px;
@@ -663,4 +690,88 @@ button {
 .setting-row.stopped > span {
   color: var(--muted);
   text-decoration: line-through;
+}
+
+.dialog {
+  background: var(--card);
+}
+.dialog h3 {
+  margin: 0 0 14px;
+  font-size: 15px;
+}
+.form-grid.one {
+  grid-template-columns: minmax(0, 1fr);
+  margin-bottom: 18px;
+}
+.row-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.swatch {
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+  flex: none;
+  box-shadow: inset 0 0 0 1px #00000026;
+}
+.rgb {
+  border: 1px solid var(--line2);
+  border-radius: 10px;
+  padding: 10px 12px 6px;
+  margin: 0;
+  min-width: 0;
+}
+.rgb legend {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 0 4px;
+}
+.rgb-preview {
+  height: 34px;
+  border-radius: 8px;
+  margin-bottom: 8px;
+  box-shadow: inset 0 0 0 1px #00000026;
+}
+.rgb-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+}
+.rgb-row input {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.rgb-row output {
+  width: 28px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.brand {
+  white-space: nowrap;
+}
+.topbar .actions {
+  gap: 6px;
+}
+.topbar .ghost {
+  padding: 9px 10px;
+}
+
+html[data-theme="dark"] .income strong,
+html[data-theme="dark"] .tx-amount.income {
+  color: #3fc79a;
+}
+html[data-theme="dark"] .expense strong,
+html[data-theme="dark"] .tx-amount.expense,
+html[data-theme="dark"] .tx-icon.expense {
+  color: #ef7d76;
 }
