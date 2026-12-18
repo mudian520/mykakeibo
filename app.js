@@ -209,6 +209,38 @@
       empty,
     );
   }
+  // 色はカテゴリ名から決めるので、ランダムに見えて、再表示しても変わらない
+  function pieColor(name) {
+    let h = 0;
+    for (const ch of name) h = (h * 31 + ch.codePointAt(0)) % 360;
+    return `hsl(${(h * 7) % 360} 60% 52%)`;
+  }
+  // 円グラフ（中央をくり抜いたドーナツ型）
+  function renderCategoryPie(id, list, empty) {
+    const totals = {};
+    list
+      .filter((t) => t.type === "expense")
+      .forEach((t) => (totals[t.category] = (totals[t.category] || 0) + t.amount));
+    const entries = Object.entries(totals).sort((a, b) => b[1] - a[1]),
+      total = entries.reduce((s, [, v]) => s + v, 0);
+    if (!total) return ($(id).innerHTML = emptyText(empty));
+    let start = 0;
+    const slices = entries.map(([name, value]) => {
+      const end = start + (value / total) * 100,
+        color = pieColor(name),
+        part = `${color} ${start}% ${end}%`;
+      start = end;
+      return { name, value, color, part, percent: (value / total) * 100 };
+    });
+    $(id).innerHTML =
+      `<div class="pie" style="background:conic-gradient(${slices.map((s) => s.part).join(",")})" role="img" aria-label="カテゴリ別支出の円グラフ"><div class="pie-hole"><span>支出合計</span><b>${yen(total)}</b></div></div>
+      <ul class="pie-legend">${slices
+        .map(
+          (s) =>
+            `<li><i style="background:${s.color}"></i><span>${escapeHtml(s.name)}</span><b>${yen(s.value)}</b><em>${s.percent.toFixed(1)}%</em></li>`,
+        )
+        .join("")}</ul>`;
+  }
   function txHtml(t) {
     return `<div class="tx">
     <div class="tx-icon ${escapeHtml(t.type)}">${t.type === "income" ? "＋" : "－"}</div>
@@ -229,7 +261,7 @@
       [...list].sort(byDateDesc).slice(0, 8),
       "この月の明細はありません。",
     );
-    renderCategoryBars("categorySummary", list, "支出データはありません。");
+    renderCategoryPie("categorySummary", list, "支出データはありません。");
   }
   function renderEntryList() {
     renderTxList(
