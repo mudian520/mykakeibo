@@ -659,3 +659,8 @@ button {
   font-style: normal;
   color: var(--muted);
 }
+
+.setting-row.stopped > span {
+  color: var(--muted);
+  text-decoration: line-through;
+}
