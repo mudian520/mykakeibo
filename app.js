@@ -268,19 +268,6 @@
     $(prefix + "Expense").textContent = yen(expense);
     $(prefix + "Balance").textContent = yen(income - expense);
   }
-  function renderCategoryBars(id, list, empty) {
-    const totals = {};
-    list
-      .filter((t) => t.type === "expense")
-      .forEach((t) => (totals[t.category] = (totals[t.category] || 0) + t.amount));
-    const max = Math.max(1, ...Object.values(totals));
-    $(id).innerHTML = listHtml(
-      Object.entries(totals).sort((a, b) => b[1] - a[1]),
-      ([name, value]) =>
-        `<div class="cat-row"><div class="cat-row-head"><span>${escapeHtml(name)}</span><b>${yen(value)}</b></div><div class="track"><div class="fill" style="width:${(value / max) * 100}%;background:${colorOf(name)}"></div></div></div>`,
-      empty,
-    );
-  }
   // 円グラフ（中央をくり抜いたドーナツ型）
   function renderCategoryPie(id, list, empty) {
     const totals = {};
@@ -418,7 +405,7 @@
     renderTotals("year", list);
     renderChart(year);
     renderDaily();
-    renderCategoryBars("yearCategory", list, "データはありません。");
+    renderCategoryPie("yearCategory", list, "データはありません。");
   }
   // 編集・並び替え・停止ボタンが付いた一覧。kind は data 属性の接頭辞
   function orderedRows(items, kind) {
