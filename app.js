@@ -475,8 +475,18 @@
   // ---------- 右下の上下ボタン ----------
   function updateScrollButtons() {
     const max = document.documentElement.scrollHeight - window.innerHeight;
+    // 画面がスクロールしないときは、ボタンを透明にして操作もできないようにする
+    $("scrollBtns").classList.toggle("idle", max <= 8);
     $("scrollTop").disabled = window.scrollY <= 8;
     $("scrollBottom").disabled = window.scrollY >= max - 8;
+  }
+  // 1秒触っていない間は透明にして、触る・スクロールすると元に戻す
+  const DIM_AFTER_MS = 1000;
+  let dimTimer;
+  function wakeScrollButtons() {
+    $("scrollBtns").classList.remove("dim");
+    clearTimeout(dimTimer);
+    dimTimer = setTimeout(() => $("scrollBtns").classList.add("dim"), DIM_AFTER_MS);
   }
   function scrollToEdge(toBottom) {
     window.scrollTo({
@@ -805,6 +815,10 @@
     on("scrollTop", "click", () => scrollToEdge(false));
     on("scrollBottom", "click", () => scrollToEdge(true));
     window.addEventListener("scroll", updateScrollButtons, { passive: true });
+    window.addEventListener("resize", updateScrollButtons);
+    for (const event of ["pointerdown", "touchstart", "scroll", "wheel", "keydown", "mousemove"])
+      window.addEventListener(event, wakeScrollButtons, { passive: true });
+    wakeScrollButtons();
     // 画面の切り替えや一覧の増減で高さが変わったときも、ボタンの状態を更新する
     new ResizeObserver(updateScrollButtons).observe(document.body);
     rgbIds.forEach((id) => on(id, "input", showRgb));
