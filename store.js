@@ -134,7 +134,7 @@ window.KakeiboStore = (() => {
     });
     if (res.status === 401) {
       expire();
-      throw new Error("接続の期限が切れました。もう一度操作してください。");
+      throw new Error("接続の期限が切れました。もう一度操作すると、再接続できます。");
     }
     if (!res.ok) {
       const reason = (await res.json().catch(() => null))?.error?.message || "";

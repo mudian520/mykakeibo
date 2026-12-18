@@ -60,7 +60,29 @@
     }
   }
   // 保存してから最新のデータを読み直す
-  function mutate(action, data, message, afterSave) {
+  // 接続の有効期限が切れていたら、保存の前に知らせて、再接続してから続ける
+  // （確認ボタンの操作の中でGoogleの画面を開くので、ブラウザに止められにくい）
+  async function ensureConnected() {
+    if (store.connected()) return true;
+    const ok = await confirmDialog(
+      "Googleとの接続の有効期限が切れました。\n再接続してから保存します。",
+      "再接続する",
+      "primary",
+    );
+    if (!ok) {
+      showToast("保存していません。入力内容は残っています。");
+      return false;
+    }
+    try {
+      await store.connect();
+      return true;
+    } catch (e) {
+      showToast(e.message);
+      return false;
+    }
+  }
+  async function mutate(action, data, message, afterSave) {
+    if (!(await ensureConnected())) return;
     return run(async () => {
       await store.api(action, data);
       afterSave?.();
@@ -209,7 +231,7 @@
   function initializeControls() {
     const month = today().slice(0, 7),
       year = Number(month.slice(0, 4));
-    $("homeMonth").value = $("entryListMonth").value = month;
+    $("homeMonth").value = $("entryListMonth").value = $("statsMonth").value = month;
     $("entryDate").value = today();
   }
   // keep には、停止中でも残したい現在の値を指定する
@@ -311,12 +333,9 @@
     for (let unit = 1000; ; unit *= 10)
       for (const n of [1, 2, 5]) if (max / (unit * n) <= 5) return unit * n;
   }
-  function renderChart(year) {
-    const months = Array.from({ length: 12 }, (_, i) => {
-      const list = monthTx(`${year}-${String(i + 1).padStart(2, "0")}`);
-      return { label: i + 1, income: sum(list, "income"), expense: sum(list, "expense") };
-    });
-    const max = Math.max(1, ...months.flatMap((m) => [m.income, m.expense]));
+  // 収入と支出の棒グラフ。items は { label, title, income, expense } の配列
+  function drawChart(id, items) {
+    const max = Math.max(1, ...items.flatMap((m) => [m.income, m.expense]));
     const step = chartStep(max),
       top = Math.ceil(max / step) * step;
     const lines = Array.from(
@@ -324,17 +343,73 @@
       (_, i) =>
         `<div class="grid-line" style="bottom:${((i * step) / top) * 100}%"><span>${yen(i * step)}</span></div>`,
     ).join("");
-    const bar = (kind, label, value) =>
-      `<div class="bar ${kind}" title="${label} ${yen(value)}" style="height:${(value / top) * 100}%"></div>`;
-    $("monthlyChart").innerHTML =
-      `<div class="plot">${lines}<div class="bars">${months.map((m) => `<div class="bar-pair">${bar("in", "収入", m.income)}${bar("out", "支出", m.expense)}</div>`).join("")}</div></div>
-    <div class="bar-labels">${months.map((m) => `<span>${m.label}月</span>`).join("")}</div>`;
+    const bar = (kind, name, label, value) =>
+      `<div class="bar ${kind}" title="${name} ${label} ${yen(value)}" style="height:${(value / top) * 100}%"></div>`;
+    $(id).innerHTML =
+      `<div class="plot">${lines}<div class="bars">${items.map((m) => `<div class="bar-pair">${bar("in", m.title, "収入", m.income)}${bar("out", m.title, "支出", m.expense)}</div>`).join("")}</div></div>
+    <div class="bar-labels">${items.map((m) => `<span>${m.label}</span>`).join("")}</div>`;
+  }
+  function renderChart(year) {
+    drawChart(
+      "monthlyChart",
+      Array.from({ length: 12 }, (_, i) => {
+        const list = monthTx(`${year}-${String(i + 1).padStart(2, "0")}`);
+        return {
+          label: `${i + 1}月`,
+          title: `${i + 1}月`,
+          income: sum(list, "income"),
+          expense: sum(list, "expense"),
+        };
+      }),
+    );
+  }
+  // 選んだ月の日別の収支（グラフ、概要、明細のある日の一覧）
+  function renderDaily() {
+    const month = $("statsMonth").value || today().slice(0, 7),
+      [y, m] = month.split("-").map(Number),
+      lastDay = new Date(y, m, 0).getDate(),
+      byDate = new Map();
+    monthTx(month).forEach((t) => byDate.set(t.date, [...(byDate.get(t.date) || []), t]));
+    const days = Array.from({ length: lastDay }, (_, i) => {
+      const day = i + 1,
+        list = byDate.get(`${month}-${String(day).padStart(2, "0")}`) || [];
+      return {
+        day,
+        count: list.length,
+        // 目盛りの数字は、1日と5日おきだけ表示する
+        label: day === 1 || day % 5 === 0 ? String(day) : "",
+        title: `${m}月${day}日`,
+        weekday: "日月火水木金土"[new Date(y, m - 1, day).getDay()],
+        income: sum(list, "income"),
+        expense: sum(list, "expense"),
+      };
+    });
+    drawChart("dailyChart", days);
+    const spent = days.filter((d) => d.expense > 0),
+      total = spent.reduce((s, d) => s + d.expense, 0),
+      // 今月は今日までの日数で割る
+      elapsed = month === today().slice(0, 7) ? Number(today().slice(8)) : lastDay,
+      top = spent.reduce((a, d) => (d.expense > (a?.expense ?? 0) ? d : a), null);
+    $("dailySummary").textContent = spent.length
+      ? `支出のあった日：${spent.length}日 ／ 1日平均：${yen(Math.round(total / elapsed))} ／ 最大：${m}/${top.day}（${yen(top.expense)}）`
+      : "この月の支出はありません。";
+    const rows = days.filter((d) => d.count).reverse();
+    $("dailyList").innerHTML = rows.length
+      ? `<div class="day-row day-head"><span>日付</span><span>収入</span><span>支出</span><span>収支</span></div>` +
+        rows
+          .map(
+            (d) =>
+              `<div class="day-row"><span class="day-date">${m}/${d.day}（${d.weekday}）</span><span class="day-in">${yen(d.income)}</span><span class="day-out">${yen(d.expense)}</span><b>${yen(d.income - d.expense)}</b></div>`,
+          )
+          .join("")
+      : emptyText("この月の明細はありません。");
   }
   function renderStats() {
     const year = $("statsYear").value || today().slice(0, 4),
       list = monthTx(year);
     renderTotals("year", list);
     renderChart(year);
+    renderDaily();
     renderCategoryBars("yearCategory", list, "データはありません。");
   }
   // 編集・並び替え・停止ボタンが付いた一覧。kind は data 属性の接頭辞
@@ -714,6 +789,7 @@
     on("homeMonth", "change", renderHome);
     on("entryListMonth", "change", renderEntryList);
     on("statsYear", "change", renderStats);
+    on("statsMonth", "change", renderDaily);
     on("searchBtn", "click", search);
     on("searchClear", "click", resetSearch);
     on("addCategory", "click", addCategory);

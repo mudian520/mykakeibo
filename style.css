@@ -775,3 +775,50 @@ html[data-theme="dark"] .tx-amount.expense,
 html[data-theme="dark"] .tx-icon.expense {
   color: #ef7d76;
 }
+
+.day-row {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 1fr 1fr;
+  gap: 6px;
+  align-items: center;
+  padding: 9px 0;
+  border-top: 1px solid var(--line);
+  font-size: 11px;
+  text-align: right;
+}
+.day-row > :first-child {
+  text-align: left;
+}
+.day-head {
+  color: var(--muted);
+  border-top: 0;
+  font-size: 10px;
+}
+.day-date {
+  font-weight: 600;
+  white-space: nowrap;
+}
+.day-in {
+  color: #16835d;
+}
+.day-out {
+  color: #d05b54;
+}
+html[data-theme="dark"] .day-in {
+  color: #3fc79a;
+}
+html[data-theme="dark"] .day-out {
+  color: #ef7d76;
+}
+.bar-labels span {
+  overflow: visible;
+}
+
+.bar-chart.daily .bar-pair {
+  gap: 0;
+}
+.bar-chart.daily .bar {
+  width: 46%;
+  min-width: 3px;
+  border-radius: 2px 2px 0 0;
+}
