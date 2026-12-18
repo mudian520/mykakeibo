@@ -363,6 +363,7 @@ window.KakeiboStore = (() => {
     },
     toggleCategory: ({ id }) => toggle("Categories", id),
     toggleMethod: ({ id }) => toggle("Methods", id),
+    toggleRecurring: ({ id }) => toggle("Recurring", id),
     moveCategory: ({ id, offset }) => move("Categories", id, offset),
     moveMethod: ({ id, offset }) => move("Methods", id, offset),
     async saveRecurring(d) {
