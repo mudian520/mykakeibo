@@ -426,9 +426,9 @@ button {
   line-height: 1.6;
 }
 .search-form {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 12px 10px;
 }
 .busy {
   position: fixed;
