@@ -622,7 +622,8 @@
 
   function switchPage(page) {
     // ホームを開き直したときは、最近の明細を最初の件数に戻す
-    if (page === "home" && $("page-home").classList.contains("hidden")) {
+    // （ホームを表示中にホームのタブを押した場合も含む）
+    if (page === "home") {
       shown.recentList = FIRST_COUNT;
       renderHome();
     }
@@ -997,6 +998,15 @@
     on("addCategory", "click", addCategory);
     on("addMethod", "click", addMethod);
     on("exportAll", "click", exportCsv);
+    // アプリに戻ってきたとき（別アプリから戻る、画面を開き直すなど）も最初の件数に戻す
+    const resetShown = () => {
+      if (document.visibilityState === "hidden") return;
+      shown.recentList = shown.entryList = FIRST_COUNT;
+      renderHome();
+      renderEntryList();
+    };
+    document.addEventListener("visibilitychange", resetShown);
+    window.addEventListener("pageshow", (e) => e.persisted && resetShown());
     on("scrollTop", "click", () => scrollToEdge(false));
     on("scrollBottom", "click", () => scrollToEdge(true));
     window.addEventListener("scroll", updateScrollButtons, { passive: true });
