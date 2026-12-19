@@ -198,8 +198,21 @@ window.KakeiboStore = (() => {
   }
   const read = async (name) => toObjects(name, (await batchGet([name]))[0].values);
   const toRow = (name, object) => SHEETS[name].map((h) => object[h] ?? "");
+  // 並べ替えや調べやすいように、登録した日時（yyyymmddhhmmss）をIDの先頭に付ける
+  const idPrefix = () => {
+    const d = new Date(),
+      two = (n) => String(n).padStart(2, "0");
+    return (
+      d.getFullYear() +
+      two(d.getMonth() + 1) +
+      two(d.getDate()) +
+      two(d.getHours()) +
+      two(d.getMinutes()) +
+      two(d.getSeconds())
+    );
+  };
   const newItem = (values) => ({
-    id: crypto.randomUUID(),
+    id: `${idPrefix()}-${crypto.randomUUID()}`,
     ...values,
     createdAt: new Date().toISOString(),
   });
