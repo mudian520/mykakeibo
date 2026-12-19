@@ -326,7 +326,7 @@
   </div>`;
   }
   const renderTxList = (id, list, empty) => ($(id).innerHTML = listHtml(list, txHtml, empty));
-  // ホームの最近の明細と入力画面の明細一覧は、最初は6件。「more」を押すごとに5件ずつ増やす
+  // ホームの最近の明細と入力画面の明細一覧は、最初は6件。「more」を押すごとに5件ずつ増やす（ボタンには残りの件数を表示）
   const FIRST_COUNT = 6,
     MORE_COUNT = 5,
     shown = { recentList: FIRST_COUNT, entryList: FIRST_COUNT };
@@ -621,6 +621,11 @@
   }
 
   function switchPage(page) {
+    // ホームを開き直したときは、最近の明細を最初の件数に戻す
+    if (page === "home" && $("page-home").classList.contains("hidden")) {
+      shown.recentList = FIRST_COUNT;
+      renderHome();
+    }
     document
       .querySelectorAll(".page")
       .forEach((x) => x.classList.toggle("hidden", x.id !== "page-" + page));
