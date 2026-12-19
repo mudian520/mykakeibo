@@ -172,15 +172,21 @@
         <section id="page-search" class="page hidden">
           <h2>明細を検索</h2>
           <div class="panel search-form">
-            <input id="searchText" placeholder="内容・メモ・カテゴリで検索" />
             <label>開始日<input id="searchFrom" type="date" /></label>
             <label>終了日<input id="searchTo" type="date" /></label>
-            <select id="searchType">
-              <option value="">すべて</option>
-              <option value="income">収入</option>
-              <option value="expense">支出</option>
-            </select>
-            <div class="actions">
+            <label class="wide"
+              >キーワード<input id="searchText" placeholder="内容・メモ・カテゴリで検索"
+            /></label>
+            <label class="wide"
+              >区分<select id="searchType">
+                <option value="">すべて</option>
+                <option value="income">収入</option>
+                <option value="expense">支出</option>
+              </select></label
+            >
+            <label class="wide">カテゴリ<select id="searchCategory"></select></label>
+            <label class="wide">支払方法<select id="searchMethod"></select></label>
+            <div class="actions wide">
               <button id="searchBtn" class="primary full-width">検索する</button>
               <button id="searchClear" class="secondary" type="button">クリア</button>
             </div>
