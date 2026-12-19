@@ -188,6 +188,9 @@
       $("userEmail").textContent = state.email || "Googleアカウント";
       initializeControls();
       renderAll();
+      // 入力中かどうかの比較の基準を、ログイン後の初期状態にそろえる
+      resetEntry();
+      resetRecurring();
       setLoggedIn(true);
       showToast("ログインしました");
     });
@@ -460,7 +463,9 @@
     const keyword = $("searchText").value.toLowerCase(),
       from = $("searchFrom").value,
       to = $("searchTo").value,
-      type = $("searchType").value;
+      type = $("searchType").value,
+      category = $("searchCategory").value,
+      method = $("searchMethod").value;
     if (from && to && from > to) {
       $("searchResults").innerHTML = emptyText("開始日が終了日より後になっています。");
       return;
@@ -471,16 +476,44 @@
           [t.title, t.memo, t.category, t.method].join(" ").toLowerCase().includes(keyword)) &&
         (!from || t.date >= from) &&
         (!to || t.date <= to) &&
-        (!type || t.type === type),
+        (!type || t.type === type) &&
+        (!category || t.category === category) &&
+        (!method || t.method === method),
     );
     renderTxList("searchResults", list.sort(byDateDesc), "該当する明細はありません。");
   }
   // 条件を初期状態に戻して、結果を消す
   function resetSearch() {
     for (const id of ["searchText", "searchFrom", "searchTo", "searchType"]) $(id).value = "";
+    fillSearchOptions("", "");
     $("searchResults").innerHTML = "";
   }
+  // 検索のカテゴリ・支払方法の選択肢。停止中のものも、過去の明細を探せるよう含める
+  function fillSearchOptions(
+    category = $("searchCategory").value,
+    method = $("searchMethod").value,
+  ) {
+    const options = (names, keep) => {
+      const list = [...new Set(names)];
+      if (keep && !list.includes(keep)) list.push(keep);
+      return (
+        '<option value="">すべて</option>' +
+        list.map((n) => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join("")
+      );
+    };
+    $("searchCategory").innerHTML = options(
+      state.categories.map((c) => c.name),
+      category,
+    );
+    $("searchMethod").innerHTML = options(
+      state.methods.map((m) => m.name),
+      method,
+    );
+    $("searchCategory").value = category;
+    $("searchMethod").value = method;
+  }
   function renderAll() {
+    fillSearchOptions();
     fillEntryCategories();
     fillRecurringCategories();
     fillSelect("entryMethod", state.methods);
@@ -589,10 +622,11 @@
   // タブで画面を切り替える。ほかのタブから入力画面に来たときは初期状態にする
   async function openTab(page) {
     const current = document.querySelector(".tab.active").dataset.page;
+    const unsaved =
+      (current === "entry" && entryChanged()) || (current === "settings" && recurringChanged());
     if (
-      current === "entry" &&
-      page !== "entry" &&
-      entryChanged() &&
+      page !== current &&
+      unsaved &&
       !(await confirmDialog(
         "入力中の内容があります。\n保存せずに画面を移動しますか？",
         "移動する",
@@ -708,10 +742,18 @@
     $("recSubmit").textContent = id ? "変更を保存" : "定期登録を追加";
     $("recCancel").classList.toggle("hidden", !id);
   }
+  // 定期登録フォームの内容。開いたときの内容と比べて、入力中かどうかを調べる
+  const recurringValues = () =>
+    ["recId", "recType", "recCategory", "recAmount", "recDay", "recTitle"]
+      .map((id) => $(id).value)
+      .join("\u0001");
+  let recurringBaseline = "";
+  const recurringChanged = () => recurringValues() !== recurringBaseline;
   function resetRecurring() {
     $("recurringForm").reset();
     setRecurringMode("");
     fillRecurringCategories("");
+    recurringBaseline = recurringValues();
   }
   function editRecurring(id) {
     const r = state.recurring.find((x) => x.id === id);
@@ -722,6 +764,7 @@
     $("recAmount").value = formatAmount(r.amount);
     $("recDay").value = r.day;
     $("recTitle").value = r.title;
+    recurringBaseline = recurringValues();
     $("recurringForm").scrollIntoView({ behavior: "smooth", block: "center" });
   }
   async function saveRecurring(e) {
