@@ -529,10 +529,10 @@
     SWIPE_MAX_MS = 700;
   function setupSwipeTabs() {
     let start = null;
-    // 入力欄・スライダー・横スクロールできる場所・ダイアログ内では切り替えない
+    // スライダー・横スクロールできる場所・ダイアログ内では切り替えない（入力欄の上では切り替える）
     const blocked = (el) => {
       if (!el.closest) return true;
-      if (el.closest("input, select, textarea, dialog, .scroll-btns")) return true;
+      if (el.closest("input[type=range], dialog, .scroll-btns")) return true;
       for (let n = el; n && n !== document.body; n = n.parentElement)
         if (
           n.scrollWidth > n.clientWidth + 1 &&
