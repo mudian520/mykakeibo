@@ -567,8 +567,10 @@
           i = tabs.findIndex((x) => x.classList.contains("active")),
           next = tabs[i + (dx < 0 ? 1 : -1)];
         if (next && next.offsetParent) {
-          openTab(next.dataset.page);
-          window.scrollTo(0, 0);
+          openTab(next.dataset.page).then(() => {
+            if (!next.classList.contains("active")) return;
+            window.scrollTo(0, 0);
+          });
         }
       },
       { passive: true },
@@ -585,7 +587,19 @@
   }
 
   // タブで画面を切り替える。ほかのタブから入力画面に来たときは初期状態にする
-  function openTab(page) {
+  async function openTab(page) {
+    const current = document.querySelector(".tab.active").dataset.page;
+    if (
+      current === "entry" &&
+      page !== "entry" &&
+      entryChanged() &&
+      !(await confirmDialog(
+        "入力中の内容があります。\n保存せずに画面を移動しますか？",
+        "移動する",
+        "primary",
+      ))
+    )
+      return;
     if (page === "entry" && $("page-entry").classList.contains("hidden")) {
       resetEntry();
       $("entryListMonth").value = today().slice(0, 7);
@@ -607,6 +621,22 @@
     resetEntry();
     if (editing) switchPage(editReturnPage);
   }
+  // 入力欄の内容。開いたときの内容と比べて、入力中かどうかを調べる
+  const entryValues = () =>
+    [
+      "entryId",
+      "entryDate",
+      "entryType",
+      "entryCategory",
+      "entryAmount",
+      "entryTitle",
+      "entryMethod",
+      "entryMemo",
+    ]
+      .map((id) => $(id).value)
+      .join("\u0001");
+  let entryBaseline = "";
+  const entryChanged = () => entryValues() !== entryBaseline;
   function resetEntry() {
     setEntryMode(false);
     $("entryForm").reset();
@@ -614,6 +644,7 @@
     $("entryDate").value = today();
     fillEntryCategories("");
     fillSelect("entryMethod", state.methods, "");
+    entryBaseline = entryValues();
   }
   function editTx(id) {
     const t = state.transactions.find((x) => x.id === id);
@@ -635,6 +666,7 @@
     $("entryAmount").value = formatAmount(t.amount);
     $("entryTitle").value = t.title;
     $("entryMemo").value = t.memo;
+    entryBaseline = entryValues();
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
   async function saveEntry(e) {
