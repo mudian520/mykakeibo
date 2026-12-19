@@ -634,6 +634,8 @@
       ))
     )
       return;
+    // 設定画面から離れるときは、定期登録フォームの入力を消す
+    if (current === "settings" && page !== current) resetRecurring();
     if (page === "entry" && $("page-entry").classList.contains("hidden")) {
       resetEntry();
       $("entryListMonth").value = today().slice(0, 7);
@@ -740,7 +742,7 @@
   function setRecurringMode(id) {
     $("recId").value = id;
     $("recSubmit").textContent = id ? "変更を保存" : "定期登録を追加";
-    $("recCancel").classList.toggle("hidden", !id);
+    $("recCancel").textContent = id ? "編集をキャンセル" : "クリア";
   }
   // 定期登録フォームの内容。開いたときの内容と比べて、入力中かどうかを調べる
   const recurringValues = () =>
