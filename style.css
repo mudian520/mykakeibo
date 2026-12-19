@@ -843,7 +843,7 @@ html[data-theme="dark"] .day-out {
 }
 
 .scroll-btns.dim {
-  opacity: 0.1;
+  opacity: 0.3;
 }
 .scroll-btns.dim,
 .scroll-btns.shield {
