@@ -262,6 +262,7 @@
     const month = today().slice(0, 7),
       year = Number(month.slice(0, 4));
     $("homeMonth").value = $("entryListMonth").value = $("statsMonth").value = month;
+    shown.recentList = shown.entryList = FIRST_COUNT;
     $("entryDate").value = today();
   }
   // keep には、停止中でも残したい現在の値を指定する
@@ -325,21 +326,30 @@
   </div>`;
   }
   const renderTxList = (id, list, empty) => ($(id).innerHTML = listHtml(list, txHtml, empty));
+  // ホームの最近の明細と入力画面の明細一覧は、最初は6件。「more」を押すごとに5件ずつ増やす
+  const FIRST_COUNT = 6,
+    MORE_COUNT = 5,
+    shown = { recentList: FIRST_COUNT, entryList: FIRST_COUNT };
+  function renderPagedTxList(id, list, empty) {
+    renderTxList(id, list.slice(0, shown[id]), empty);
+    const rest = list.length - shown[id];
+    if (rest > 0)
+      $(id).insertAdjacentHTML(
+        "beforeend",
+        `<button class="secondary more-btn" type="button" data-more="${id}">more（残り${rest}件）</button>`,
+      );
+  }
 
   function renderHome() {
     const month = $("homeMonth").value || today().slice(0, 7),
       list = monthTx(month);
     $("monthLabel").textContent = month.replace("-", "年") + "月";
     renderTotals("home", list);
-    renderTxList(
-      "recentList",
-      [...list].sort(byDateDesc).slice(0, 8),
-      "この月の明細はありません。",
-    );
+    renderPagedTxList("recentList", [...list].sort(byDateDesc), "この月の明細はありません。");
     renderCategoryPie("categorySummary", list, "支出データはありません。");
   }
   function renderEntryList() {
-    renderTxList(
+    renderPagedTxList(
       "entryList",
       monthTx($("entryListMonth").value || today().slice(0, 7)).sort(byDateDesc),
       "明細はありません。",
@@ -639,6 +649,7 @@
     if (page === "entry" && $("page-entry").classList.contains("hidden")) {
       resetEntry();
       $("entryListMonth").value = today().slice(0, 7);
+      shown.entryList = FIRST_COUNT;
       renderEntryList();
     }
     switchPage(page);
@@ -733,6 +744,7 @@
       resetEntry();
       // 登録した明細が一覧に出るよう、その月を表示する
       $("entryListMonth").value = data.date.slice(0, 7);
+      shown.entryList = FIRST_COUNT;
       if (data.id) switchPage(editReturnPage);
       else $("entryMessage").textContent = "保存しました。";
     });
@@ -935,6 +947,10 @@
 
   // ---------- イベント ----------
   const listActions = {
+    more: (id) => {
+      shown[id] += MORE_COUNT;
+      id === "recentList" ? renderHome() : renderEntryList();
+    },
     edit: editTx,
     delete: (id) => confirmDelete("この明細を削除しますか？", "deleteTransaction", id),
     catEdit: editCategory,
@@ -961,8 +977,14 @@
     on("recType", "change", () => fillRecurringCategories(""));
     on("recurringForm", "submit", saveRecurring);
     on("recCancel", "click", resetRecurring);
-    on("homeMonth", "change", renderHome);
-    on("entryListMonth", "change", renderEntryList);
+    on("homeMonth", "change", () => {
+      shown.recentList = FIRST_COUNT;
+      renderHome();
+    });
+    on("entryListMonth", "change", () => {
+      shown.entryList = FIRST_COUNT;
+      renderEntryList();
+    });
     on("statsYear", "change", renderStats);
     on("statsMonth", "change", renderDaily);
     on("searchBtn", "click", search);
