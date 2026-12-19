@@ -208,9 +208,28 @@
     store.forget();
     showLogin();
   }
-  async function switchAccount() {
+  // ヘッダーの「切り替え」ボタン用。確認してから、Googleのアカウント選択画面を開く
+  async function confirmSwitchAccount() {
+    // ブラウザは、ボタンを押した操作の中で開いたGoogleの画面しか許可しないので、
+    // 確認ダイアログのOKを押した瞬間に開く
+    let switching = null;
+    const switchNow = () => {
+      switching = store.switchAccount();
+      switching.catch(() => {});
+    };
+    $("confirmOk").addEventListener("click", switchNow, { once: true });
+    const ok = await confirmDialog(
+      "Googleアカウントを切り替えますか？\n選択画面で別のアカウントを選べます。",
+      "切り替える",
+      "primary",
+    );
+    $("confirmOk").removeEventListener("click", switchNow);
+    if (!ok || !switching) return;
+    await switchAccount(switching);
+  }
+  async function switchAccount(switching = store.switchAccount()) {
     try {
-      await store.switchAccount();
+      await switching;
     } catch (e) {
       $("loginError").textContent = e.message;
       return showToast(e.message);
@@ -856,8 +875,8 @@
   document.addEventListener("DOMContentLoaded", () => {
     const on = (id, event, handler) => $(id).addEventListener(event, handler);
     on("loginBtn", "click", login);
-    on("switchBtn", "click", switchAccount);
-    on("switchLoginBtn", "click", switchAccount);
+    on("switchBtn", "click", confirmSwitchAccount);
+    on("switchLoginBtn", "click", () => switchAccount());
     on("logoutBtn", "click", logout);
     on("entryForm", "submit", saveEntry);
     on("cancelEdit", "click", cancelEntry);
