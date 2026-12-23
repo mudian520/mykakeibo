@@ -38,6 +38,7 @@ textarea {
 }
 body {
   margin: 0;
+  font-size: 18px;
   background: var(--bg);
   color: var(--ink);
   font-family:
@@ -52,12 +53,12 @@ body {
   justify-content: space-between;
 }
 .brand {
-  font-size: 20px;
+  font-size: 22px;
   font-weight: 800;
   letter-spacing: 0.5px;
 }
 .subtitle {
-  font-size: 11px;
+  font-size: 13px;
   opacity: 0.8;
   margin-top: 2px;
 }
@@ -85,23 +86,23 @@ main {
   border-radius: 18px;
   background: var(--green2);
   color: var(--accent);
-  font-size: 32px;
+  font-size: 34px;
   font-weight: 800;
   display: grid;
   place-items: center;
 }
 .login-panel h1 {
-  font-size: 23px;
+  font-size: 25px;
   margin: 18px 0 8px;
 }
 .login-panel p {
   color: var(--muted);
-  font-size: 13px;
+  font-size: 15px;
   line-height: 1.7;
 }
 .hint {
   margin-top: 24px !important;
-  font-size: 11px !important;
+  font-size: 13px !important;
 }
 .error {
   color: #c0392b !important;
@@ -114,7 +115,7 @@ main {
 }
 .welcome-row strong {
   display: block;
-  font-size: 13px;
+  font-size: 15px;
 }
 .muted {
   color: var(--muted);
@@ -148,7 +149,7 @@ main {
   box-shadow: 0 2px 7px #183d2a12;
 }
 .page h2 {
-  font-size: 19px;
+  font-size: 21px;
   margin: 8px 0 16px;
 }
 .section-head {
@@ -175,7 +176,7 @@ textarea {
 }
 input[type="month"],
 input[type="date"] {
-  font-size: 13px;
+  font-size: 15px;
   padding: 9px;
   -webkit-appearance: none;
   appearance: none;
@@ -187,7 +188,7 @@ input::-webkit-date-and-time-value {
   text-align: left;
 }
 label {
-  font-size: 12px;
+  font-size: 14px;
   color: var(--text2);
   display: flex;
   flex-direction: column;
@@ -209,12 +210,12 @@ label {
   min-width: 0;
 }
 .summary span {
-  font-size: 11px;
+  font-size: 13px;
   color: var(--muted);
 }
 .summary strong {
   display: block;
-  font-size: clamp(15px, 4vw, 20px);
+  font-size: clamp(17px, 4vw, 22px);
   margin-top: 7px;
   white-space: nowrap;
 }
@@ -235,7 +236,7 @@ label {
   margin: 12px 0;
 }
 .panel h3 {
-  font-size: 15px;
+  font-size: 17px;
   margin: 0 0 14px;
 }
 .transaction-list {
@@ -268,17 +269,17 @@ label {
   min-width: 0;
 }
 .tx-title {
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 700;
   overflow-wrap: anywhere;
 }
 .tx-meta {
-  font-size: 11px;
+  font-size: 13px;
   color: var(--muted);
   margin-top: 4px;
 }
 .tx-amount {
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 800;
   white-space: nowrap;
 }
@@ -298,7 +299,7 @@ label {
   color: var(--text2);
   border-radius: 7px;
   padding: 6px 8px;
-  font-size: 11px;
+  font-size: 13px;
 }
 .form-grid {
   display: grid;
@@ -340,7 +341,7 @@ button {
   margin-top: 10px;
 }
 .message {
-  font-size: 12px;
+  font-size: 14px;
   color: var(--accent);
   margin: 0;
 }
@@ -367,7 +368,7 @@ button {
   position: absolute;
   right: calc(100% + 6px);
   top: -7px;
-  font-size: 10px;
+  font-size: 12px;
   color: var(--muted);
   white-space: nowrap;
 }
@@ -404,7 +405,7 @@ button {
 .bar-labels span {
   flex: 1;
   text-align: center;
-  font-size: 9px;
+  font-size: 11px;
   color: var(--muted);
   white-space: nowrap;
   min-width: 0;
@@ -418,11 +419,11 @@ button {
   align-items: center;
   padding: 10px 0;
   border-top: 1px solid var(--line);
-  font-size: 12px;
+  font-size: 14px;
   gap: 10px;
 }
 .small {
-  font-size: 11px;
+  font-size: 13px;
   line-height: 1.6;
 }
 .search-form {
@@ -439,7 +440,7 @@ button {
   align-items: center;
   justify-content: center;
   gap: 12px;
-  font-size: 13px;
+  font-size: 15px;
 }
 .spinner {
   width: 22px;
@@ -463,7 +464,7 @@ button {
   color: white;
   padding: 11px 18px;
   border-radius: 20px;
-  font-size: 12px;
+  font-size: 14px;
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.2s;
@@ -481,7 +482,7 @@ button {
   }
   .tab {
     padding: 10px 8px;
-    font-size: 12px;
+    font-size: 14px;
   }
   .summary {
     padding: 12px 8px;
@@ -495,16 +496,16 @@ button {
 }
 
 .policy {
-  font-size: 13px;
+  font-size: 15px;
   line-height: 1.8;
   overflow-wrap: anywhere;
 }
 .policy h1 {
-  font-size: 21px;
+  font-size: 23px;
   margin: 4px 0 14px;
 }
 .policy h2 {
-  font-size: 15px;
+  font-size: 17px;
   margin: 24px 0 8px;
 }
 .policy ul {
@@ -516,7 +517,7 @@ button {
 }
 .privacy-link {
   text-align: center;
-  font-size: 12px;
+  font-size: 14px;
   margin: 24px 0 0;
 }
 
@@ -540,7 +541,7 @@ button {
 }
 .dialog p {
   margin: 0 0 18px;
-  font-size: 14px;
+  font-size: 16px;
   line-height: 1.7;
 }
 .dialog .actions {
@@ -609,7 +610,7 @@ button {
 }
 .group-title {
   margin: 14px 0 4px;
-  font-size: 14px;
+  font-size: 16px;
   color: var(--muted);
 }
 
@@ -629,18 +630,18 @@ button {
   display: grid;
   place-content: center;
   text-align: center;
-  font-size: 11px;
+  font-size: 13px;
   color: var(--muted);
 }
 .pie-hole b {
-  font-size: 13px;
+  font-size: 15px;
   color: var(--ink);
 }
 .pie-legend {
   list-style: none;
   margin: 0;
   padding: 0;
-  font-size: 12px;
+  font-size: 14px;
 }
 .pie-legend li {
   display: flex;
@@ -677,7 +678,7 @@ button {
 }
 .dialog h3 {
   margin: 0 0 14px;
-  font-size: 15px;
+  font-size: 17px;
 }
 .form-grid.one {
   grid-template-columns: minmax(0, 1fr);
@@ -706,7 +707,7 @@ button {
   min-width: 0;
 }
 .rgb legend {
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
   padding: 0 4px;
 }
@@ -721,7 +722,7 @@ button {
   flex-direction: row;
   align-items: center;
   gap: 10px;
-  font-size: 12px;
+  font-size: 14px;
 }
 .rgb-row input {
   flex: 1;
@@ -763,7 +764,7 @@ html[data-theme="dark"] .tx-icon.expense {
   align-items: center;
   padding: 9px 0;
   border-top: 1px solid var(--line);
-  font-size: 11px;
+  font-size: 13px;
   text-align: right;
 }
 .day-row > :first-child {
@@ -772,7 +773,7 @@ html[data-theme="dark"] .tx-icon.expense {
 .day-head {
   color: var(--muted);
   border-top: 0;
-  font-size: 10px;
+  font-size: 12px;
 }
 .day-date {
   font-weight: 600;
@@ -820,7 +821,7 @@ html[data-theme="dark"] .day-out {
   border-radius: 50%;
   background: var(--green);
   color: #fff;
-  font-size: 15px;
+  font-size: 17px;
   line-height: 1;
   box-shadow: 0 4px 14px #00000040;
   display: grid;
